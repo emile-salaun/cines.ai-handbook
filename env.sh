@@ -21,8 +21,16 @@ _root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # --- User settings ------------------------------------------------------------
 _settings=(ACCOUNT AI_ENV AI_MODULE AI_VENV_PATH AI_UV_VENV_PATH UV_CACHE_DIR
-    HF_HOME HF_DATASETS_CACHE HF_TOKEN_PATH)
+    HF_HOME HF_DATASETS_CACHE HF_TOKEN_PATH VLLM_CACHE_ROOT TRITON_CACHE_DIR)
 
+# Values env.sh set itself last time (from env.local.sh or a default) are listed in
+# ENV_SH_SET and recomputed, so a new default or env.local.sh applies in an open
+# shell and in the jobs it submits. Values you set yourself still win.
+for _v in "${_settings[@]}"; do
+    if [[ -n "${!_v:-}" && $'\n'"${ENV_SH_SET:-}" == *$'\n'"${_v}=${!_v}"$'\n'* ]]; then
+        unset "${_v}"
+    fi
+done
 # 1 > 2: keep the values set before sourcing, apply env.local.sh, restore them.
 _cli=()
 for _v in "${_settings[@]}"; do
@@ -33,7 +41,7 @@ if [[ -f "${_root}/env.local.sh" ]]; then
     source "${_root}/env.local.sh"
 fi
 for _kv in "${_cli[@]}"; do export "${_kv?}"; done
-unset _v _kv _cli
+unset _kv
 
 # 3: defaults.
 ACCOUNT="${ACCOUNT:-}"                                   # Slurm project (myproject -l)
@@ -50,10 +58,18 @@ UV_CACHE_DIR="${UV_CACHE_DIR:-${SCRATCHDIR}/uv-cache}"  # regenerable
 HF_HOME="${HF_HOME:-${WORKDIR}/hf}"                      # models (not purged)
 HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-${SCRATCHDIR}/hf/datasets}"  # regenerable
 HF_TOKEN_PATH="${HF_TOKEN_PATH:-${HOME}/.cache/huggingface/token}"   # private, even if HF_HOME is shared
+# Compile caches of vLLM and Triton (default in $HOME, which is small). Regenerable.
+VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-${SCRATCHDIR}/.vllm_cache}"
+TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-${SCRATCHDIR}/.triton_cache}"
 # declare -gx, not export: with `VAR=value source env.sh`, bash would restore
 # VAR to its previous value when env.sh returns.
-for _v in "${_settings[@]}"; do declare -gx "${_v}=${!_v}"; done
-unset _v _settings
+ENV_SH_SET=""
+for _v in "${_settings[@]}"; do
+    declare -gx "${_v}=${!_v}"
+    if [[ " ${_cli[*]%%=*} " != *" ${_v} "* ]]; then ENV_SH_SET+="${_v}=${!_v}"$'\n'; fi
+done
+declare -gx ENV_SH_SET
+unset _v _cli _settings
 
 # uv: copies instead of hard links (the cache is on another file system).
 export UV_LINK_MODE=copy

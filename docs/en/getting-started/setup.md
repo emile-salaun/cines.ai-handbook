@@ -128,7 +128,7 @@ Then `which python` points into your environment.
 |---|---|
 | `[env] ERROR: source this file, do not execute it` | run with `bash env.sh`: use `source env.sh` |
 | `[env] ERROR: WORKDIR or SCRATCHDIR is not set: run on Adastra.` | not an Adastra shell |
-| `[env] WARNING: ACCOUNT is empty`, and `ACCOUNT=<unset>` | `env.local.sh` missing or empty: `echo 'ACCOUNT=<project>' > env.local.sh`, then a new shell |
+| `[env] WARNING: ACCOUNT is empty`, and `ACCOUNT=<unset>` | `env.local.sh` missing or empty: `echo 'ACCOUNT=<project>' > env.local.sh`, then `source env.sh` again |
 | `[env] ERROR: no AI environment in …` (Prebuilt) | the AI modules did not load: read the module messages above it |
 | `[env] ERROR: no uv environment in …` (uv) | `module load python && uv sync --locked` on a login node, from the repository root |
 | `[env] ERROR: AI_ENV must be prebuilt, uv or none` | wrong `AI_ENV` value in `env.local.sh` |
@@ -147,6 +147,9 @@ Then `which python` points into your environment.
 | `HF_HOME` | `$WORKDIR/hf` | everywhere | `env.local.sh` (shared cache: `$SHAREDWORKDIR/hf`), command line | `export HF_HOME=$WORKDIR/hf` |
 | `HF_DATASETS_CACHE` | `$SCRATCHDIR/hf/datasets` | everywhere | command line | `export HF_DATASETS_CACHE=$SCRATCHDIR/hf/datasets` |
 | `HF_TOKEN_PATH` | `~/.cache/huggingface/token` | everywhere | — (keep it in `$HOME`) | `export HF_TOKEN_PATH=$HOME/.cache/huggingface/token` |
+| `VLLM_CACHE_ROOT` | `$SCRATCHDIR/.vllm_cache` | everywhere | command line | `export VLLM_CACHE_ROOT=$SCRATCHDIR/.vllm_cache` |
+| `TRITON_CACHE_DIR` | `$SCRATCHDIR/.triton_cache` | everywhere | command line | `export TRITON_CACHE_DIR=$SCRATCHDIR/.triton_cache` |
+| `ENV_SH_SET` | the settings `env.sh` set itself | everywhere | — | — (recomputed at the next `source env.sh`) |
 | `SLURM_EXPORT_ENV` | `ALL,HF_HUB_OFFLINE=1,UV_OFFLINE=1` | `salloc` shell | — | `srun --export=ALL,HF_HUB_OFFLINE=1,UV_OFFLINE=1 <command>` |
 | `HF_HUB_OFFLINE`, `UV_OFFLINE` | `1` | compute nodes | — | in the job script: `export HF_HUB_OFFLINE=1 UV_OFFLINE=1` |
 | `MIOPEN_USER_DB_PATH`, `MIOPEN_CUSTOM_CACHE_DIR` | `/tmp/$USER-miopen-<jobid>-<random>` | compute nodes | — | in the job script: `export MIOPEN_USER_DB_PATH=$(mktemp -d /tmp/$USER-miopen-XXXXXX) MIOPEN_CUSTOM_CACHE_DIR=$MIOPEN_USER_DB_PATH` |
@@ -171,5 +174,5 @@ HF_HOME=$SHAREDWORKDIR/hf source env.sh     # model cache shared in the project
 ```
 
 A variable already set in your shell (for example in `~/.bashrc`) counts as
-such a value: check the `[env]` lines. After editing `env.local.sh`, open a
-new shell.
+such a value: check the `[env]` lines. After editing `env.local.sh`, run
+`source env.sh` again.

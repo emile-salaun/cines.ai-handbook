@@ -45,13 +45,14 @@ def parse_args():
     return parser.parse_args()
 
 
-def output_path(output_dir):
-    """<output dir>/<job id>.jsonl; None without --output-dir and SCRATCHDIR."""
+def output_path(output_dir, script="generate_hf"):
+    """<output dir>/<job id>.jsonl; default $SCRATCHDIR/handbook/<script>.
+    None without --output-dir and SCRATCHDIR."""
     if not output_dir:
         scratch = os.environ.get("SCRATCHDIR")
         if not scratch:
             return None
-        output_dir = os.path.join(scratch, "handbook", "generate_hf")
+        output_dir = os.path.join(scratch, "handbook", script)
     return os.path.join(output_dir, f"{os.environ.get('SLURM_JOB_ID', 'local')}.jsonl")
 
 

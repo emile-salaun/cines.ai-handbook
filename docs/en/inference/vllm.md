@@ -1,0 +1,115 @@
+# Batch generation with vLLM
+
+**Goal:** generate answers to a list of prompts with vLLM on all GPUs of one
+node, with a model too large for one MI250X GCD, and measure the throughput.
+
+**Before you start:** a login shell in the repository, after `source env.sh`
+(see [Set up your environment](../getting-started/setup.md)); the model
+downloaded once on a login node, about 65 GB in `$HF_HOME`
+(see [Download a model](../data-models/models.md)):
+
+```bash
+hf download Qwen/Qwen2.5-32B-Instruct
+```
+
+If the download stops, run the same command again: it resumes.
+
+vLLM is built for throughput: it adds new prompts as soon as others finish,
+instead of waiting for the longest answer of a batch. With **tensor
+parallelism**, every layer of the model is split across the GPUs of the node:
+the 32B model (65 GB in bf16) runs on 4 MI300A or on 8 MI250X GCDs, and the
+rest of the memory holds the attention cache (KV cache).
+
+## Command
+
+`inference/vllm_batch.sh` is built from the [template](../getting-started/templates.md)
+`slurm/single_node.sh`. It runs `inference/vllm_batch.py` once: vLLM starts
+one worker per GPU itself, no `torchrun`. 512 prompts, up to 128 new tokens
+each, the same prompts as [Transformers](transformers.md).
+
+From the repository root, after `source env.sh`:
+
+=== "MI300A"
+
+    ```bash
+    sbatch inference/vllm_batch.sh
+    ```
+
+=== "MI250X"
+
+    ```bash
+    sbatch --constraint=MI250 --gpus-per-node=8 inference/vllm_batch.sh
+    ```
+
+Another model or other settings, in a whole-node
+[interactive session](../getting-started/interactive.md):
+
+=== "MI300A"
+
+    ```bash
+    HIP_VISIBLE_DEVICES=0,1,2,3 srun python inference/vllm_batch.py \
+        --tensor-parallel-size 4 --model <repo_id> --prompts 1024
+    ```
+
+=== "MI250X"
+
+    ```bash
+    HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 srun python inference/vllm_batch.py \
+        --tensor-parallel-size 8 --model <repo_id> --prompts 1024
+    ```
+
+The number of attention heads of the model (`num_attention_heads` in its
+`config.json`) must be divisible by `--tensor-parallel-size`. Qwen2.5-32B has
+40: 4 and 8 work. `HIP_VISIBLE_DEVICES` lists the GPUs of the job, numbered
+from 0: vLLM imports Ray, which refuses the `ROCR_VISIBLE_DEVICES` set by
+Slurm without it (`vllm_batch.sh` sets it). `python inference/vllm_batch.py
+--help` lists the other settings.
+
+## What to look at
+
+```text
+model=Qwen/Qwen2.5-32B-Instruct tensor_parallel_size=4 prompts=512 max_new_tokens=128
+load: <t> s
+example: 'Explain what a GPU is in two sentences.' -> '<answer>'
+generation: 512 prompts, <n> tokens, <t> s
+throughput: <n> tokens/s, <n> prompts/s
+answers: <SCRATCHDIR>/handbook/vllm_batch/<jobid>.jsonl
+```
+
+- vLLM prints its own `INFO` lines between these ones, and warnings at the
+  end (`TCPStore … Broken pipe`, `leaked semaphore`) while its processes
+  stop: harmless.
+- `load`: process start, weights, compilation, graph capture. The first run
+  fills the compile cache in `$SCRATCHDIR` (`VLLM_CACHE_ROOT`,
+  `TRITON_CACHE_DIR`): the next runs skip the compilation (about 40 s). On
+  MI250X, the graph capture takes about 3 minutes in every job.
+- `throughput`: generated tokens per second, start-up excluded. Compare it
+  with Transformers on the same model in the reference table.
+- `answers`: one line per prompt, `{"prompt": ..., "answer": ...}`.
+
+| Failure | Cause |
+|---|---|
+| `LocalEntryNotFoundError`, or an error about missing files in offline mode | model not downloaded: `hf download Qwen/Qwen2.5-32B-Instruct` on a login node |
+| `must be divisible by tensor parallel size` | `--tensor-parallel-size` does not divide the number of attention heads: another size or another model |
+| `out of memory` during `load` | model too large for the GPUs of the node; on MI250X, 8 GCDs × 64 GB |
+| error about the KV cache (not enough memory for `max_model_len`) | lower `--max-model-len`, or raise `--gpu-memory-utilization` (0.8 by default) |
+| start-up stuck, or job stopped at `--time` before `load:` | first run compiles: rerun to use the cache; to rule compilation out, add `--enforce-eager` (no compilation, slower generation) |
+| `RuntimeError: Please use HIP_VISIBLE_DEVICES instead of ROCR_VISIBLE_DEVICES` | `HIP_VISIBLE_DEVICES` not set: see the commands above |
+| `No module named 'vllm'` | uv environment: vLLM is not in it yet, use the prebuilt environment |
+| `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](../getting-started/setup.md) |
+
+## Reference result
+
+| Partition | Run | GPUs | Load (first run / next) | Throughput | Status |
+|---|---|---|---|---|---|
+| MI300A | vLLM, `vllm_batch.sh` | 4 APUs | 211 s / 185 s | 7320 tokens/s | measured 2026-11-13 |
+| MI250X | vLLM, `vllm_batch.sh` | 8 GCDs | 322 s / 280 s | 3283 tokens/s | measured 2026-11-13 |
+| MI300A | Transformers, `generate_hf.py --model Qwen/Qwen2.5-32B-Instruct` | 1 APU | 645 s | 254 tokens/s | measured 2026-11-18 |
+
+The Transformers row runs 64 prompts in batches of 16 on one APU; vLLM runs
+512 prompts at once on the whole node: the gap comes from both. Its load
+reads the 61 GB of weights in one process; vLLM reads them in parallel.
+The 32B model does not fit on one MI250X GCD: no Transformers row there.
+
+Ref: [vLLM, offline inference](https://docs.vllm.ai/en/latest/serving/offline_inference.html),
+[CINES AI venv](https://dci.dci-gitlab.cines.fr/webextranet/software_stack/cines_software_stack/venv_ai.html#cines-ai-virtual-environments).

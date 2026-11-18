@@ -9,7 +9,7 @@ downloaded ([Download a model](../data-models/models.md)).
 
 Transformers runs any model of the Hub with a few lines of Python: the
 simplest way to test a model, compute outputs for an evaluation, or check a
-checkpoint after training. For large amounts of text, [vLLM](index.md) is
+checkpoint after training. For large amounts of text, [vLLM](vllm.md) is
 faster.
 
 ## Command
