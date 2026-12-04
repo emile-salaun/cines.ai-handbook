@@ -26,5 +26,10 @@ export OMP_NUM_THREADS=$((cores / SLURM_GPUS_ON_NODE))
 HIP_VISIBLE_DEVICES="$(seq -s, 0 $((SLURM_GPUS_ON_NODE - 1)))"
 export HIP_VISIBLE_DEVICES
 
+# Start vLLM's processes with spawn, not fork: importing torchvision can start
+# the HIP runtime before vLLM forks, and a forked process cannot allocate GPU
+# memory ("Allocation failed : Pinned Memory"). The prebuilt env already spawns.
+export VLLM_WORKER_MULTIPROC_METHOD=spawn
+
 # One Python process: vLLM starts one worker per GPU (no torchrun).
 python inference/vllm_batch.py --tensor-parallel-size "${SLURM_GPUS_ON_NODE}"

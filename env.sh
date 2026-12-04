@@ -112,11 +112,15 @@ case "${AI_ENV}" in
         ;;
     uv)
         if [[ -f "${AI_UV_VENV_PATH}/bin/activate" ]]; then
+            # The wheels ship their own ROCm libraries: unload the modules
+            # (system ROCm, cray-python's PYTHONPATH) that could shadow them.
+            if type module >/dev/null 2>&1; then
+                module purge
+            fi
             # shellcheck source=/dev/null
             source "${AI_UV_VENV_PATH}/bin/activate"
-            # The PyTorch wheel ships its own ROCm libraries: system ROCm
-            # libraries (/opt/rocm*) first in LD_LIBRARY_PATH may be loaded
-            # instead. A ROCm SDK of the environment (ROCM_PATH) is fine.
+            # Libraries or packages set by hand (e.g. in ~/.bashrc) can still
+            # shadow the environment's. A ROCm SDK of the environment is fine.
             if [[ ":${LD_LIBRARY_PATH:-}:" == *:/opt/rocm* ]]; then
                 echo "[env] WARNING: LD_LIBRARY_PATH contains system ROCm libraries (loaded modules?);" \
                     "they may conflict with the PyTorch wheel. Try: module purge" >&2

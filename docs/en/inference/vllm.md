@@ -73,7 +73,7 @@ load: <t> s
 example: 'Explain what a GPU is in two sentences.' -> '<answer>'
 generation: 512 prompts, <n> tokens, <t> s
 throughput: <n> tokens/s, <n> prompts/s
-answers: <SCRATCHDIR>/handbook/vllm_batch/<jobid>.jsonl
+answers: logs/generations/vllm_batch_<jobid>.jsonl
 ```
 
 - vLLM prints its own `INFO` lines between these ones, and warnings at the
@@ -96,6 +96,8 @@ answers: <SCRATCHDIR>/handbook/vllm_batch/<jobid>.jsonl
 | start-up stuck, or job stopped at `--time` before `load:` | first run compiles: rerun to use the cache; to rule compilation out, add `--enforce-eager` (no compilation, slower generation) |
 | `RuntimeError: Please use HIP_VISIBLE_DEVICES instead of ROCR_VISIBLE_DEVICES` | `HIP_VISIBLE_DEVICES` not set: see the commands above |
 | `No module named 'vllm'` | uv environment: vLLM is not in it yet, use the prebuilt environment |
+| `RuntimeError: Device string must not be empty` | vLLM found no AMD GPU: a CUDA build of vLLM, or no `amdsmi` package in the environment; use the prebuilt environment |
+| `NCCL error: unhandled cuda error` at start-up (with `AMD_LOG_LEVEL=1`: `Allocation failed : Pinned Memory`) | vLLM forked its processes after the HIP runtime started: `export VLLM_WORKER_MULTIPROC_METHOD=spawn` (set by the `.sh` scripts) |
 | `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](../getting-started/setup.md) |
 
 ## Reference result

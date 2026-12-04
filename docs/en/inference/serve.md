@@ -94,7 +94,7 @@ example: 'Explain what a GPU is in two sentences.' -> '<answer>'
 load test: 512 requests, <n> tokens, <t> s
 throughput: <n> tokens/s, <n> requests/s
 latency per request: median <t> s, 90th percentile <t> s
-answers: <SCRATCHDIR>/handbook/vllm_serve/<jobid>.jsonl
+answers: logs/generations/vllm_serve_<jobid>.jsonl
 ```
 
 - The server log comes first: the same start-up as

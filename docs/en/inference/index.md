@@ -7,8 +7,16 @@ on a whole node, and image generation with Diffusers.
 
 === "Prebuilt"
 
-    Transformers and vLLM (with the `openai` client) are included: nothing
-    to install.
+    Transformers and vLLM (with the `openai` client) are included.
+    Diffusers is not: install it once into your copy of the prebuilt
+    environment, on a login node, from the repository root:
+
+    ```bash
+    source env.sh
+    python -m pip install "diffusers>=0.42.1"
+    ```
+
+    Diffusers 0.42.1 fixes a security issue in `from_pretrained`.
 
 === "uv"
 
@@ -32,8 +40,7 @@ on a whole node, and image generation with Diffusers.
    of a node, throughput.
 3. [Serve a model with vLLM](serve.md): the same model behind an OpenAI API
    server, latency and throughput.
+4. [Generate images with Diffusers](diffusers.md): FLUX.1-schnell on one GPU,
+   time per image.
 
 </div>
-
-!!! cines "In progress"
-    Diffusers is being written.

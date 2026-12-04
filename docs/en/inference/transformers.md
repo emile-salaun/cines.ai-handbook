@@ -47,7 +47,7 @@ load: <t> s
 example: 'Explain what a GPU is in two sentences.' -> '<answer>'
 generation: 64 prompts, <n> tokens, <t> s
 throughput: <n> tokens/s, <n> prompts/s
-answers: <SCRATCHDIR>/handbook/generate_hf/<jobid>.jsonl
+answers: logs/generations/generate_hf_<jobid>.jsonl
 ```
 
 - `throughput`: generated tokens per second, model loading excluded.
@@ -66,5 +66,8 @@ answers: <SCRATCHDIR>/handbook/generate_hf/<jobid>.jsonl
 
 | Partition | Model | Load | Throughput | Status |
 |---|---|---|---|---|
-| MI300A | Qwen2.5-0.5B-Instruct | — | — | to be measured |
-| MI250X | Qwen2.5-0.5B-Instruct | — | — | to be measured |
+| MI300A | Qwen2.5-0.5B-Instruct | 12.7 s | 663 tokens/s | measured 2026-12-04 |
+| MI250X | Qwen2.5-0.5B-Instruct | 13.4 s | 501 tokens/s | measured 2026-12-04 |
+
+Prebuilt environment. With a model this small, the time goes into Python
+and kernel launches more than into the GPU: the two partitions are close.

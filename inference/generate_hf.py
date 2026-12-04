@@ -18,6 +18,7 @@ import torch
 # MI300A: slow bf16 GEMMs with hipBLASLt; TORCH_BLAS_PREFER_HIPBLASLT=0 is not enough.
 torch.backends.cuda.preferred_blas_library("cublas")
 
+import transformers  # noqa: E402
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
 from common import output_path, prompt_list  # noqa: E402
@@ -32,7 +33,7 @@ def parse_args():
     add("--prompts", type=int, default=64, help="number of prompts (%(default)s)")
     add("--batch-size", type=int, default=16, help="prompts per batch (%(default)s)")
     add("--max-new-tokens", type=int, default=128, help="(%(default)s)")
-    add("--output-dir", help="answers directory (default: $SCRATCHDIR/handbook/generate_hf)")
+    add("--output-dir", help="answers directory (default: logs/generations)")
     return parser.parse_args()
 
 
@@ -60,15 +61,13 @@ def generated_lengths(new_tokens, eos_ids):
 def main():
     args = parse_args()
     path = output_path(args.output_dir, "generate_hf")
-    if path is None:
-        print("[FAIL] SCRATCHDIR is not set (not on Adastra?): give --output-dir <dir>")
-        return 1
     if not torch.cuda.is_available():
         print("[WARN] no GPU visible: running on CPU")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"model={args.model} prompts={args.prompts} batch_size={args.batch_size} "
           f"max_new_tokens={args.max_new_tokens} device={device}", flush=True)
 
+    transformers.utils.logging.disable_progress_bar()  # "Loading weights" bar
     start = time.perf_counter()
     # Left padding: generation continues each prompt from its last token.
     tokenizer = AutoTokenizer.from_pretrained(args.model, padding_side="left")
@@ -122,7 +121,7 @@ def main():
     print(f"example: {prompts[0]!r} -> {answers[0][:200]!r}")
     print(f"generation: {len(prompts)} prompts, {n_tokens} tokens, {elapsed:.1f} s")
     print(f"throughput: {n_tokens / elapsed:.0f} tokens/s, {len(prompts) / elapsed:.2f} prompts/s")
-    print(f"answers: {path}")
+    print(f"answers: {os.path.relpath(path)}")
     return 0
 
 

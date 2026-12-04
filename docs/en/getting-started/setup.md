@@ -79,9 +79,12 @@ Then choose your Python environment:
     ??? note "Good to know"
         - **Compute nodes:** no internet. Run `uv sync` on a login node only;
           in jobs, `env.sh` sets `UV_OFFLINE=1`.
-        - **ROCm libraries:** the PyTorch wheel ships its own. If `env.sh` warns
-          that `LD_LIBRARY_PATH` contains system ROCm libraries, run
-          `module purge` before `source env.sh`.
+        - **Modules:** in uv mode, `env.sh` runs `module purge`: system ROCm
+          libraries and the `python` module's `PYTHONPATH` could shadow those
+          of the environment. Load the modules you need after `source env.sh`.
+        - **ROCm libraries:** the PyTorch wheel ships its own. If `env.sh` still
+          warns that `LD_LIBRARY_PATH` contains system ROCm libraries, they are
+          set elsewhere (`~/.bashrc`?): remove them.
         - **`PYTHONPATH`:** if `env.sh` warns that it is set, packages outside
           the environment may be imported first: `unset PYTHONPATH`.
         - **Disk space:** environment in the repository, in `$WORKDIR` (several

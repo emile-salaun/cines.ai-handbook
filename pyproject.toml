@@ -24,7 +24,7 @@ dependencies = [
 accelerate = ["accelerate"]
 peft = [{ include-group = "accelerate" }, "peft"]
 deepspeed = ["deepspeed"]           # ops compiled at first use (needs the ROCm compilers)
-diffusers = ["diffusers"]
+diffusers = ["diffusers>=0.42.1"]
 # Chapters
 inference = [{ include-group = "accelerate" }, { include-group = "diffusers" }]
 training = [{ include-group = "peft" }, { include-group = "deepspeed" }]

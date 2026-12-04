@@ -46,16 +46,13 @@ def parse_args():
         help="share of each GPU's memory vLLM may use: weights + KV cache (%(default)s)")
     add("--enforce-eager", action="store_true",
         help="no compilation and no graph capture: faster start, slower generation")
-    add("--output-dir", help="answers directory (default: $SCRATCHDIR/handbook/vllm_batch)")
+    add("--output-dir", help="answers directory (default: logs/generations)")
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
     path = output_path(args.output_dir, "vllm_batch")
-    if path is None:
-        print("[FAIL] SCRATCHDIR is not set (not on Adastra?): give --output-dir <dir>")
-        return 1
     print(f"model={args.model} tensor_parallel_size={args.tensor_parallel_size} "
           f"prompts={args.prompts} max_new_tokens={args.max_new_tokens}", flush=True)
 
@@ -97,7 +94,7 @@ def main():
     print(f"example: {prompts[0]!r} -> {answers[0][:200]!r}")
     print(f"generation: {len(prompts)} prompts, {n_tokens} tokens, {elapsed:.1f} s")
     print(f"throughput: {n_tokens / elapsed:.0f} tokens/s, {len(prompts) / elapsed:.2f} prompts/s")
-    print(f"answers: {path}", flush=True)
+    print(f"answers: {os.path.relpath(path)}", flush=True)
     return 0
 
 

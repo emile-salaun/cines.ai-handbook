@@ -21,11 +21,10 @@ def prompt_list(n):
 
 
 def output_path(output_dir, script):
-    """<output dir>/<job id>.jsonl; default $SCRATCHDIR/handbook/<script>.
-    None without --output-dir and SCRATCHDIR."""
+    """<output dir>/<script>_<job id>.jsonl, named like the job log;
+    default output dir: logs/generations/ in the repository."""
     if not output_dir:
-        scratch = os.environ.get("SCRATCHDIR")
-        if not scratch:
-            return None
-        output_dir = os.path.join(scratch, "handbook", script)
-    return os.path.join(output_dir, f"{os.environ.get('SLURM_JOB_ID', 'local')}.jsonl")
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        output_dir = os.path.join(repo, "logs", "generations")
+    job = os.environ.get("SLURM_JOB_ID", "local")
+    return os.path.join(output_dir, f"{script}_{job}.jsonl")

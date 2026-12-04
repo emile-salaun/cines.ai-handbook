@@ -24,7 +24,8 @@ environment, and the base of the uv environment (no group).
 | Your datasets | `$WORKDIR/datasets/<name>` | never |
 | Public datasets provided by CINES (read-only) | `$DSDIR` | — |
 | Dataset cache (Arrow files, rebuilt when missing) | `$HF_DATASETS_CACHE` (`$SCRATCHDIR/hf/datasets`) | 30 days unused |
-| Job outputs, checkpoints | `$SCRATCHDIR/…` (handbook examples: `$SCRATCHDIR/handbook/<script>/`) | 30 days unused |
+| Job outputs, checkpoints | `$SCRATCHDIR/…` | 30 days unused |
+| Outputs of the handbook examples | `logs/generations/` in the repository (`$WORKDIR`) | never |
 | Your Hugging Face token | `$HF_TOKEN_PATH` (`~/.cache/huggingface/token`) | never |
 
 `$SCRATCHDIR` is purged: copy the outputs and checkpoints you keep to
