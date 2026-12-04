@@ -6,5 +6,7 @@ Scripts of chapter 3, *Inference*. Each script comes with its ready-to-run job (
 |---|---|
 | `generate_hf.py`, `generate_hf.sh` | batch text generation with Transformers, one GPU |
 | `vllm_batch.py`, `vllm_batch.sh` | batch text generation with vLLM, whole node (tensor parallel) |
+| `vllm_serve.sh`, `vllm_client.py` | vLLM server (OpenAI API), whole node, and its client in the same job |
+| `common.py` | prompts and answers file shared by the examples |
 
-vLLM serving and Diffusers: in progress.
+Diffusers: in progress.

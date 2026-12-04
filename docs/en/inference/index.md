@@ -7,7 +7,8 @@ on a whole node, and image generation with Diffusers.
 
 === "Prebuilt"
 
-    Transformers and vLLM are included: nothing to install.
+    Transformers and vLLM (with the `openai` client) are included: nothing
+    to install.
 
 === "uv"
 
@@ -29,8 +30,10 @@ on a whole node, and image generation with Diffusers.
    of the Hub, throughput.
 2. [Batch generation with vLLM](vllm.md): a 32B model split across all GPUs
    of a node, throughput.
+3. [Serve a model with vLLM](serve.md): the same model behind an OpenAI API
+   server, latency and throughput.
 
 </div>
 
 !!! cines "In progress"
-    vLLM serving and Diffusers are being written.
+    Diffusers is being written.

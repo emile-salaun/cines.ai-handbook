@@ -20,16 +20,7 @@ torch.backends.cuda.preferred_blas_library("cublas")
 
 from transformers import AutoModelForCausalLM, AutoTokenizer  # noqa: E402
 
-PROMPTS = (
-    "Explain what a GPU is in two sentences.",
-    "Write a haiku about supercomputers.",
-    "Give three tips to write clean Python code.",
-    "What is the difference between a process and a thread?",
-    "Summarize the water cycle for a ten-year-old.",
-    "Translate 'The job finished successfully' into French.",
-    "List four uses of large language models in science.",
-    "Why does training a neural network need a lot of memory?",
-)
+from common import output_path, prompt_list  # noqa: E402
 
 
 def parse_args():
@@ -43,17 +34,6 @@ def parse_args():
     add("--max-new-tokens", type=int, default=128, help="(%(default)s)")
     add("--output-dir", help="answers directory (default: $SCRATCHDIR/handbook/generate_hf)")
     return parser.parse_args()
-
-
-def output_path(output_dir, script="generate_hf"):
-    """<output dir>/<job id>.jsonl; default $SCRATCHDIR/handbook/<script>.
-    None without --output-dir and SCRATCHDIR."""
-    if not output_dir:
-        scratch = os.environ.get("SCRATCHDIR")
-        if not scratch:
-            return None
-        output_dir = os.path.join(scratch, "handbook", script)
-    return os.path.join(output_dir, f"{os.environ.get('SLURM_JOB_ID', 'local')}.jsonl")
 
 
 def build_inputs(tokenizer, prompts):
@@ -79,7 +59,7 @@ def generated_lengths(new_tokens, eos_ids):
 
 def main():
     args = parse_args()
-    path = output_path(args.output_dir)
+    path = output_path(args.output_dir, "generate_hf")
     if path is None:
         print("[FAIL] SCRATCHDIR is not set (not on Adastra?): give --output-dir <dir>")
         return 1
@@ -103,7 +83,7 @@ def main():
     eos_ids = set(eos if isinstance(eos, list) else [eos])
     print(f"load: {time.perf_counter() - start:.1f} s", flush=True)
 
-    prompts = [PROMPTS[i % len(PROMPTS)] for i in range(args.prompts)]
+    prompts = prompt_list(args.prompts)
     texts = build_inputs(tokenizer, prompts)
     batches = [texts[i:i + args.batch_size] for i in range(0, len(texts), args.batch_size)]
 

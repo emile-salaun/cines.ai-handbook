@@ -7,7 +7,7 @@ Usage: sbatch inference/vllm_batch.sh, or in a whole-node allocation:
 One Python process: vLLM starts one worker per GPU itself (no torchrun).
 Tensor parallel splits every layer across the GPUs: the number of attention heads of
 the model must be divisible by --tensor-parallel-size (Qwen2.5-32B: 40, so 4 or 8).
-Same prompts and output format as generate_hf.py, to compare the throughputs.
+Same prompts and output format as generate_hf.py (common.py), to compare the throughputs.
 Ref: https://docs.vllm.ai/en/latest/serving/offline_inference.html
 """
 
@@ -25,7 +25,7 @@ torch.backends.cuda.preferred_blas_library("cublas")
 
 from vllm import LLM, SamplingParams  # noqa: E402
 
-from generate_hf import PROMPTS, output_path  # noqa: E402
+from common import output_path, prompt_list  # noqa: E402
 
 
 def parse_args():
@@ -73,7 +73,7 @@ def main():
     )
     print(f"load: {time.perf_counter() - start:.1f} s", flush=True)
 
-    prompts = [PROMPTS[i % len(PROMPTS)] for i in range(args.prompts)]
+    prompts = prompt_list(args.prompts)
     # llm.chat applies the chat template of the model.
     conversations = [[{"role": "user", "content": p}] for p in prompts]
     params = SamplingParams(temperature=0.0, max_tokens=args.max_new_tokens)  # greedy

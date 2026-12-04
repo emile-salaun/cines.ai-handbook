@@ -34,6 +34,7 @@ nav = [
     "inference/index.md",
     { "Batch generation with Transformers" = "inference/transformers.md" },
     { "Batch generation with vLLM" = "inference/vllm.md" },
+    { "Serve a model with vLLM" = "inference/serve.md" },
   ] },
   { "4 · Training & fine-tuning" = "training/index.md" },
   { "5 · Profiling" = "profiling/index.md" },
