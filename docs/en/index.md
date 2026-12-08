@@ -65,14 +65,14 @@ hide:
 
     [:octicons-arrow-right-24: Profiling](profiling/index.md)
 
--   **A · Appendices**
+-   **A · Appendix**
 
     ---
 
-    Build your own environment (uv), Slurm cheat sheet, MI300A vs MI250X,
-    FAQ, glossary.
+    Build your own environment (uv), vLLM in a uv environment, Slurm cheat
+    sheet, MI300A vs MI250X, FAQ, glossary.
 
-    [:octicons-arrow-right-24: Appendices](appendices/index.md)
+    [:octicons-arrow-right-24: Appendix](appendix/index.md)
 
 </div>
 

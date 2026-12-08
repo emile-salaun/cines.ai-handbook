@@ -14,75 +14,8 @@ hf download Qwen/Qwen2.5-32B-Instruct
 
 If the download stops, run the same command again: it resumes.
 
-vLLM comes with the prebuilt environment. To run it in a uv environment
-instead (recent versions), build one once, as below.
-
-??? note "vLLM in a uv environment (for now, until vLLM is in the handbook's `uv.lock`)"
-
-    The packages of the uv environment these pages are tested with:
-
-    | Package | Version | From |
-    |---|---|---|
-    | `torch`, `torchvision`, `torchaudio` | 2.14.0, 0.29.2, 2.11.0.3 (`+rocm10.1.0`) | AMD index |
-    | ROCm SDK (`rocm[libraries,devel]`) | 10.1.0 | AMD index |
-    | `vllm` | 0.29.0, compiled from source for this PyTorch | GitHub tag `v0.29.0` |
-    | `runai-model-streamer` | 0.18.1 | PyPI |
-    | `amdsmi` | the module of the ROCm SDK | a `.pth` file |
-
-    On a login node, in a new environment made as in
-    [Build your own environment](../appendices/own-env.md) (uv, Python 3.12,
-    in `$WORKDIR`):
-
-    ```bash
-    uv venv --python 3.12 $WORKDIR/vllm-env
-    source $WORKDIR/vllm-env/bin/activate
-    AMD=https://stable.repo.amd.com/rocm/whl-next/
-    uv pip install --extra-index-url "$AMD" \
-        "torch[device-gfx942,device-gfx90a]==2.14.0+rocm10.1.0" \
-        "torchvision[device-gfx942,device-gfx90a]==0.29.2+rocm10.1.0" \
-        "torchaudio==2.11.0.3+rocm10.1.0" \
-        "rocm[libraries,devel,device-gfx942,device-gfx90a]==10.1.0"   # (1)!
-    ```
-
-    1. `device-*`: the GPU code of MI300A and MI250X. Without it in
-       `torchvision`, its import starts the GPU runtime for nothing.
-
-    Then the `rocm-sdk init` and `export` lines of
-    [Compile extensions](../appendices/own-env.md#compile-extensions)
-    (`ROCM_PATH`, `PATH`, `LD_LIBRARY_PATH`, `PYTORCH_ROCM_ARCH`, `MAX_JOBS`, …),
-    and:
-
-    ```bash
-    uv pip install "cmake>=3.26.1,<4" ninja "packaging>=24.2" \
-        "setuptools>=77.0.3,<81" "setuptools-scm>=8" "setuptools-rust>=1.9" wheel jinja2
-    uv pip install --extra-index-url "$AMD" --no-build-isolation \
-        "vllm @ git+https://github.com/vllm-project/vllm.git@v0.29.0"   # (1)!
-    uv pip install "runai-model-streamer==0.18.1"
-    python - <<'EOF'
-    import pathlib, sysconfig, _rocm_sdk_core
-    amdsmi = pathlib.Path(_rocm_sdk_core.__file__).resolve().parent / "share" / "amd_smi"
-    pathlib.Path(sysconfig.get_path("purelib"), "rocm_amdsmi.pth").write_text(f"{amdsmi}\n")
-    EOF
-    ```
-
-    1. Compiles vLLM for the PyTorch of the environment (the vLLM wheels are
-       built for other PyTorch and ROCm versions): long, on the login node.
-       `--no-build-isolation`: the build uses the PyTorch already installed.
-
-    The `.pth` file makes the `amdsmi` module of the ROCm SDK importable:
-    vLLM uses it to find the AMD GPUs. In `env.local.sh`:
-
-    ```bash
-    AI_ENV=uv
-    AI_UV_VENV_PATH=$WORKDIR/vllm-env
-    ```
-
-    Check, after `source env.sh`, on one GPU (`RocmPlatform` expected):
-
-    ```bash
-    srun --constraint=MI300 --gpus-per-node=1 --time=00:05:00 python -c \
-        "from vllm.platforms import current_platform as p; print(type(p).__name__)"
-    ```
+vLLM comes with the prebuilt environment; for a uv environment, see
+[Build vLLM in a uv environment](../appendix/vllm-uv.md).
 
 vLLM is built for throughput: it adds new prompts as soon as others finish,
 instead of waiting for the longest answer of a batch. With **tensor
@@ -194,8 +127,8 @@ answers: logs/generations/vllm_batch_<jobid>.jsonl
 | `RuntimeError: Please use HIP_VISIBLE_DEVICES instead of ROCR_VISIBLE_DEVICES` | `HIP_VISIBLE_DEVICES` not set: see the commands above |
 | `No module named 'runai_model_streamer'` | the Run:ai Model Streamer is not installed: see the [Requirements](index.md#requirements) |
 | several nodes: start-up stuck, no `load:` line | a worker node failed: read its lines (`1:`, …) in the log; the job stops at `--time` |
-| `No module named 'vllm'` | uv environment without vLLM: build one (see **Before you start:**), or use the prebuilt environment |
-| `RuntimeError: Device string must not be empty` | vLLM found no AMD GPU: a CUDA build of vLLM, or `amdsmi` not importable (the `.pth` step of **Before you start:**) |
+| `No module named 'vllm'` | uv environment without vLLM: [Build vLLM in a uv environment](../appendix/vllm-uv.md), or use the prebuilt environment |
+| `RuntimeError: Device string must not be empty` | vLLM found no AMD GPU: a CUDA build of vLLM, or `amdsmi` not importable: see [Build vLLM in a uv environment](../appendix/vllm-uv.md#pitfalls) |
 | `NCCL error: unhandled cuda error` at start-up (with `AMD_LOG_LEVEL=1`: `Allocation failed : Pinned Memory`) | vLLM forked its processes after the HIP runtime started: `export VLLM_WORKER_MULTIPROC_METHOD=spawn` (set by the `.sh` scripts) |
 | `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](../getting-started/setup.md) |
 

@@ -72,7 +72,7 @@ Then choose your Python environment:
     `--group inference --group training`.
 
     Other versions or packages:
-    [Build your own environment (uv)](../appendices/own-env.md).
+    [Build your own environment (uv)](../appendix/own-env.md).
     Back to the prebuilt environment: remove the `AI_ENV=uv` line from
     `env.local.sh`.
 

@@ -37,14 +37,12 @@ nav = [
     { "Serve a model with vLLM" = "inference/serve.md" },
     { "Generate images with Diffusers" = "inference/diffusers.md" },
   ] },
-  { "4 · Training & fine-tuning" = [
-    "training/index.md",
-    { "Fine-tune on one GPU" = "training/single-gpu.md" },
-  ] },
+  { "4 · Training & fine-tuning" = "training/index.md" },
   { "5 · Profiling" = "profiling/index.md" },
-  { "A · Appendices" = [
-    "appendices/index.md",
-    { "Build your own environment (uv)" = "appendices/own-env.md" },
+  { "A · Appendix" = [
+    "appendix/index.md",
+    { "Build your own environment (uv)" = "appendix/own-env.md" },
+    { "Build vLLM in a uv environment" = "appendix/vllm-uv.md" },
   ] },
 ]
 
