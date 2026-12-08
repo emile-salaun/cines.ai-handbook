@@ -37,7 +37,10 @@ nav = [
     { "Serve a model with vLLM" = "inference/serve.md" },
     { "Generate images with Diffusers" = "inference/diffusers.md" },
   ] },
-  { "4 · Training & fine-tuning" = "training/index.md" },
+  { "4 · Training & fine-tuning" = [
+    "training/index.md",
+    { "Fine-tune on one GPU" = "training/single-gpu.md" },
+  ] },
   { "5 · Profiling" = "profiling/index.md" },
   { "A · Appendices" = [
     "appendices/index.md",

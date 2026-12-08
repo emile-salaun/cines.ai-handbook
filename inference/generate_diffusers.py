@@ -68,7 +68,7 @@ def main():
     start = time.perf_counter()
     # safetensors only: no pickle (arbitrary code) when loading weights.
     pipe = DiffusionPipeline.from_pretrained(
-        args.model, torch_dtype=torch.bfloat16, use_safetensors=True
+        args.model, dtype=torch.bfloat16, use_safetensors=True  # dtype: diffusers >= 0.42
     ).to(device)
     pipe.set_progress_bar_config(disable=True)  # one bar per image otherwise
     print(f"load: {time.perf_counter() - start:.1f} s", flush=True)

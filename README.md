@@ -70,7 +70,7 @@ Folders are by topic; the reading order is that of the chapters of the
 | 1 | Getting started | written; tested on MI300A and MI250X (prebuilt environment), uv environment to test |
 | 2 | Data & models | written; tested on MI300A and MI250X (prebuilt environment) |
 | 3 | Inference | written (Transformers, vLLM batch and server, Diffusers); vLLM steps tested on MI300A and MI250X (prebuilt environment) |
-| 4 | Training & fine-tuning | planned |
+| 4 | Training & fine-tuning | in progress: fine-tuning on one GPU written |
 | 5 | Profiling | planned |
 | A | Appendices | "Build your own environment (uv)" written; others planned |
 

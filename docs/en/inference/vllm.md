@@ -65,6 +65,9 @@ from 0: vLLM imports Ray, which refuses the `ROCR_VISIBLE_DEVICES` set by
 Slurm without it (`vllm_batch.sh` sets it). `python inference/vllm_batch.py
 --help` lists the other settings.
 
+Outputs are named after the job: in the same interactive session, a second
+run overwrites the first one; give it another `--output-dir`.
+
 ## What to look at
 
 ```text

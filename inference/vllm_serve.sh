@@ -7,7 +7,7 @@
 # Ref: https://dci.dci-gitlab.cines.fr/webextranet/software_stack/cines_software_stack/venv_ai.html
 #SBATCH --account=<project>
 #SBATCH --constraint=MI300
-#SBATCH --nodes=1
+#SBATCH --nodes=2
 #SBATCH --gpus-per-node=4
 #SBATCH --exclusive
 #SBATCH --time=00:30:00
@@ -39,7 +39,7 @@ port=8000
 # defaults, as vllm_batch.py, not those of the model's generation_config.json.
 SECONDS=0
 vllm serve "${model}" --served-model-name "${model}" \
-    --tensor-parallel-size "${SLURM_GPUS_ON_NODE}" \
+    --tensor-parallel-size 8 \
     --dtype bfloat16 --load-format safetensors \
     --max-model-len 4096 --gpu-memory-utilization 0.8 --generation-config vllm \
     --host 127.0.0.1 --port "${port}" --disable-uvicorn-access-log &

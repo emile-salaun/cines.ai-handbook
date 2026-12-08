@@ -50,6 +50,8 @@ srun python inference/generate_diffusers.py \
 
 Take `--steps` and `--guidance-scale` from the model card. Each image `i`
 uses the seed `--seed + i`: the same command gives the same images.
+Outputs are named after the job: in the same interactive session, a second
+run overwrites the first one; give it another `--output-dir`.
 
 ## What to look at
 

@@ -39,6 +39,9 @@ Another model or other settings, in an [interactive session](../getting-started/
 srun python inference/generate_hf.py --model <repo_id> --batch-size 32 --max-new-tokens 256
 ```
 
+Outputs are named after the job: in the same interactive session, a second
+run overwrites the first one; give it another `--output-dir`.
+
 ## What to look at
 
 ```text

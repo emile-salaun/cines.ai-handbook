@@ -84,6 +84,9 @@ Stop the server with `kill %1`. `HIP_VISIBLE_DEVICES` lists the GPUs of the
 job, numbered from 0: vLLM imports Ray, which refuses the
 `ROCR_VISIBLE_DEVICES` set by Slurm without it (`vllm_serve.sh` sets it).
 
+Outputs are named after the job: in the same interactive session, a second
+run overwrites the first one; give it another `--output-dir` to the client.
+
 ## What to look at
 
 ```text
