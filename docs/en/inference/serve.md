@@ -5,8 +5,8 @@ from a client in the same job, and measure its latency and throughput.
 
 **Before you start:** a login shell in the repository, after `source env.sh`
 (see [Set up your environment](../getting-started/setup.md)); the model
-downloaded once on a login node, as for
-[Batch generation with vLLM](vllm.md):
+downloaded once on a login node, and vLLM in your environment (the prebuilt
+one, or a uv environment), as for [Batch generation with vLLM](vllm.md):
 
 ```bash
 hf download Qwen/Qwen2.5-32B-Instruct
@@ -21,7 +21,8 @@ same job, on the same node.
 
 `inference/vllm_serve.sh` is built from the [template](../getting-started/templates.md)
 `slurm/single_node.sh`. It starts `vllm serve` in the background, split
-across all GPUs of the node, waits until it answers, then runs
+across all GPUs of the job with the settings of the batch step (Run:ai
+Model Streamer, no CUDA graph capture), waits until it answers, then runs
 `inference/vllm_client.py`: one request alone, then 512 requests with 64 in
 flight at the same time, the prompts of [Transformers](transformers.md). The
 server stops with the job.
@@ -37,6 +38,12 @@ server stops with the job.
     ```bash
     sbatch --constraint=MI250 --gpus-per-node=8 inference/vllm_serve.sh
     ```
+
+`sbatch --nodes=2 inference/vllm_serve.sh` splits the model across 2 nodes,
+as in [batch generation](vllm.md#on-several-nodes) (tensor parallel, or
+tensor and pipeline parallel): the server runs on the first node, the other
+nodes run vLLM workers only (`--headless`). The log prints the sizes:
+`[serve] tensor parallel <n>, pipeline parallel <n>`.
 
 The server listens on `127.0.0.1`: only processes on its node reach it. It
 has no password (`--api-key` adds one). `--generation-config vllm` keeps the
@@ -54,8 +61,9 @@ start the server in the background, on the node:
     ```bash
     HIP_VISIBLE_DEVICES=0,1,2,3 srun vllm serve Qwen/Qwen2.5-32B-Instruct \
         --served-model-name Qwen/Qwen2.5-32B-Instruct --tensor-parallel-size 4 \
-        --dtype bfloat16 --load-format safetensors --max-model-len 4096 \
+        --dtype bfloat16 --load-format runai_streamer --max-model-len 4096 \
         --gpu-memory-utilization 0.8 --generation-config vllm \
+        --compilation-config '{"cudagraph_mode": "NONE"}' \
         --host 127.0.0.1 --port 8000 &
     ```
 
@@ -64,8 +72,9 @@ start the server in the background, on the node:
     ```bash
     HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 srun vllm serve Qwen/Qwen2.5-32B-Instruct \
         --served-model-name Qwen/Qwen2.5-32B-Instruct --tensor-parallel-size 8 \
-        --dtype bfloat16 --load-format safetensors --max-model-len 4096 \
+        --dtype bfloat16 --load-format runai_streamer --max-model-len 4096 \
         --gpu-memory-utilization 0.8 --generation-config vllm \
+        --compilation-config '{"cudagraph_mode": "NONE"}' \
         --host 127.0.0.1 --port 8000 &
     ```
 
@@ -119,17 +128,18 @@ answers: logs/generations/vllm_serve_<jobid>.jsonl
 | `RuntimeError: Please use HIP_VISIBLE_DEVICES instead of ROCR_VISIBLE_DEVICES` | `HIP_VISIBLE_DEVICES` not set: see the interactive commands |
 | `[FAIL] no server at http://127.0.0.1:8000/v1` | server not ready yet (wait for `Application startup complete`), stopped, or the client runs on another node: `srun --overlap` |
 | `address already in use` | another server on port 8000 of the node: `--port 8001` for the server and `--base-url http://127.0.0.1:8001/v1` for the client |
-| job stopped at `--time` before `server ready` | first start compiles, and graph capture takes about 3 minutes on MI250X: rerun, or raise `--time` |
+| job stopped at `--time` before `server ready` | first start compiles: rerun, or raise `--time`; on several nodes, a worker node may have failed: read its lines (`1:`, …) |
 | `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](../getting-started/setup.md) |
 
 ## Reference result
 
 | Partition | Ready | 1 request | Throughput | Median latency | Job |
 |---|---|---|---|---|---|
-| MI300A (4 APUs) | 291 s | 0.67 s | 2353 tokens/s | 2.67 s | 00:05:34 |
-| MI250X (8 GCDs) | 381 s | 1.15 s | 1424 tokens/s | 5.31 s | 00:07:11 |
+| MI300A (4 APUs) | — | — | — | — | to be measured |
+| MI300A (2 × 4 APUs) | — | — | — | — | to be measured |
+| MI250X (8 GCDs) | — | — | — | — | to be measured |
 
-Measured 2026-11-18, first start of the server (compilation included).
+Ready: first start of the server (compilation included).
 1 request: after the untimed first request. Throughput and latency: 512
 requests, 64 in flight. Job: `Elapsed` of
 `sacct -X -j <jobid> -o JobID,JobName,State,ExitCode,Elapsed`.

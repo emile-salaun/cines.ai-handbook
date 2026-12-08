@@ -18,6 +18,10 @@ on a whole node, and image generation with Diffusers.
 
     Diffusers 0.42.1 fixes a security issue in `from_pretrained`.
 
+    The vLLM steps read the weights with the Run:ai Model Streamer. If
+    `python -c "import runai_model_streamer"` fails, install it the same way:
+    `python -m pip install runai-model-streamer`.
+
 === "uv"
 
     On a login node, from the repository root:

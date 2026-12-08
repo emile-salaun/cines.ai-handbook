@@ -15,20 +15,39 @@ scripts (see [Set up your environment](../getting-started/setup.md)).
 Everything below runs on a login node. Keep environments in `$WORKDIR`: an
 environment holds tens of thousands of files, too many for `$HOME`.
 
+## Install uv
+
+`uv` is not in the `python` module. Install it once, for your account:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh   # (1)!
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc                 # (2)!
+source ~/.bashrc
+uv --version
+```
+
+1. The official installer: one file, `~/.local/bin/uv`. To read the script
+   before running it: `curl -LsSf https://astral.sh/uv/install.sh | less`.
+   `UV_NO_MODIFY_PATH=1`: it leaves your shell files alone.
+2. `uv` in every new shell.
+
+If the download is blocked, install it from PyPI to the same place:
+`python3 -m pip install --user uv`. Update it later with `uv self update`
+(installer) or `python3 -m pip install --user --upgrade uv` (PyPI).
+
 ## A recent PyTorch
 
 ```bash
-module load python                                        # (1)!
-uv venv --python 3.12 $WORKDIR/myenv                      # (2)!
+uv venv --python 3.12 $WORKDIR/myenv                      # (1)!
 source $WORKDIR/myenv/bin/activate
 uv pip install --extra-index-url https://stable.repo.amd.com/rocm/whl-next/ \
-    "torch[device-gfx942,device-gfx90a]==2.14.0+rocm10.1.0"   # (3)!
+    "torch[device-gfx942,device-gfx90a]==2.14.0+rocm10.1.0"   # (2)!
 ```
 
-1. Provides `uv`.
-2. Python 3.12: the version of the handbook, and the only one of the vLLM
-   ROCm wheels.
-3. PyTorch built by AMD for ROCm 10.1, with the GPU code of MI300A
+1. Python 3.12: the version of the handbook, and the only one of the vLLM
+   ROCm wheels. The first time, uv downloads it into
+   `~/.local/share/uv/python`.
+2. PyTorch built by AMD for ROCm 10.1, with the GPU code of MI300A
    (`gfx942`) and MI250X (`gfx90a`) only. The AMD index comes first, the
    other dependencies from PyPI. Other versions:
    [AMD, Install PyTorch for ROCm](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html).
@@ -144,6 +163,7 @@ ROCm version the node's driver does not support.
 
 | Symptom | Cause, fix |
 |---|---|
+| `uv: command not found` | `~/.local/bin` not in `PATH`: see [Install uv](#install-uv), then open a new shell. |
 | `[env] WARNING: LD_LIBRARY_PATH contains system ROCm libraries` | System ROCm modules loaded: `module purge` before `source env.sh`. |
 | `GPU 0 matmul` fails, arch missing | The wheel has no GPU code for the node: add its `device-*` extra (`device-gfx942`, `device-gfx90a`). |
 | HIP error at the first GPU operation | ROCm version too recent for the node's driver: try an older one. |
@@ -154,4 +174,5 @@ ROCm version the node's driver does not support.
 | `[env] Python environment (prebuilt)` instead of `(uv)` | `AI_ENV=uv` missing from `env.local.sh`, or `env.sh` sourced before the edit: open a new shell, `source env.sh`. |
 
 Ref: [AMD, Install PyTorch for ROCm](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html),
+[uv, Installation](https://docs.astral.sh/uv/getting-started/installation/),
 [uv, The pip interface](https://docs.astral.sh/uv/pip/).
