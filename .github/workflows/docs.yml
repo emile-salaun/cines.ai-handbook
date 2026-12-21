@@ -8,12 +8,14 @@ on:
     branches: [dev]
     paths:
       - "docs/**"
+      - "inference/**"        # scripts shown in the pages
       - "overrides/**"
       - "zensical.toml"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "docs/**"
+      - "inference/**"        # scripts shown in the pages
       - "overrides/**"
       - "zensical.toml"
   workflow_dispatch:
