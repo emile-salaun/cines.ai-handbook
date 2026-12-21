@@ -17,6 +17,9 @@ venv/
 jobs/
 *.out
 *.err
+*.jsonl
+generate_diffusers_*/
+train_*/
 core.*
 runs/
 checkpoints/

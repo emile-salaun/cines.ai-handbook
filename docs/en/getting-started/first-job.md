@@ -64,7 +64,7 @@ JobID           JobName      State ExitCode    Elapsed
 |---|---|
 | `sbatch: error: Problem with your account on project <project>_mi300` | `--account` not set on the script and no `SBATCH_ACCOUNT` in `~/.bashrc`: see [Set up your environment](setup.md) |
 | `offline load` fails | model not downloaded: `bash setup/download_assets.sh` on a login node |
-| no log file | submitted outside `diagnostics/` (`check_env.py` not found) |
+| `can't open file '…/check_env.py'` | submitted outside `diagnostics/`: submit from that directory |
 | `State` is `FAILED`, `ExitCode` is not `0:0` | read the `[FAIL]` lines and the error at the end of the log |
 | `State` is `TIMEOUT` | the job reached its `--time`: give a longer one on the `sbatch` command line |
 

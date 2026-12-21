@@ -44,11 +44,10 @@ Then open a new shell (or `source ~/.bashrc`).
 
     The handbook's environment, installed with [uv](https://docs.astral.sh/uv/)
     from `pyproject.toml` and `uv.lock`: the same versions for everyone,
-    independent of the prebuilt environment. `uv` comes with the `python`
-    module.
+    independent of the prebuilt environment. Install `uv` first, as in
+    [Build your own environment](../appendix/own-env.md#install-uv).
 
     ```bash
-    module load python
     uv sync --locked
     source .venv/bin/activate
     ```

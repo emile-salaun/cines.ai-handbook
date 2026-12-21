@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Environment and GPU check: offline model load, no dataset.
 
-Usage: sbatch diagnostics/check_env.sh, or in an allocation:
+Usage: cd diagnostics && sbatch check_env.sh, or in an allocation:
     srun python diagnostics/check_env.py [--model <repo_id or dir>]
 Same on MI300A and MI250X. Exit code 1 if a check fails.
 Ref: https://dci.dci-gitlab.cines.fr/webextranet/user_support/index.html

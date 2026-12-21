@@ -14,11 +14,21 @@
 #SBATCH --output=logs/%x_%j.out       # log file: logs/<job name>_<job id>.out
 #SBATCH --error=logs/%x_%j.out        # errors in the same file
 
-set -euo pipefail                     # stop at the first error
+set -eo pipefail                     # stop at the first error
 # Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
 # uv environment instead: module purge; source <dir>/bin/activate
 # shellcheck source=/dev/null
 source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+set -u
+
+# Per-job MIOpen cache on node-local /tmp (compute nodes only; mktemp: random
+# name, mode 700, so another user cannot create it in advance).
+if [[ -n "${SLURMD_NODENAME:-}" ]]; then
+    if _miopen="$(mktemp -d "/tmp/${USER}-miopen-${SLURM_JOB_ID:-step}-XXXXXXXX")"; then
+        export MIOPEN_USER_DB_PATH="${_miopen}" MIOPEN_CUSTOM_CACHE_DIR="${_miopen}"
+    fi
+    unset _miopen
+fi
 
 export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
 export HF_HUB_OFFLINE=1                      # no internet on compute nodes

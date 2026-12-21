@@ -65,15 +65,14 @@ squeue --me -O JobID,NodeList,TimeLeft   # node and time left
 
 ## Run commands on the node
 
-In this shell, activate the Python environment and export the Hugging Face
-variables: the shell itself stays on the login node and stays online
-(downloads work there), while commands sent to the compute node with `srun`
-run offline (`HF_HUB_OFFLINE=1`).
+In this shell, activate the Python environment and export `HF_HOME`: the
+shell itself stays on the login node and stays online (downloads work
+there), while commands sent to the compute node with `srun` run offline
+(`--export=ALL,HF_HUB_OFFLINE=1`).
 
 ```bash
 source $WORKDIR/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay
 export HF_HOME=$WORKDIR/hf
-export HF_HUB_OFFLINE=1
 srun --export=ALL,HF_HUB_OFFLINE=1 python diagnostics/check_env.py
 ```
 

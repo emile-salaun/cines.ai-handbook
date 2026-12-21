@@ -27,13 +27,13 @@ echo 'export SBATCH_ACCOUNT=<project>' >> ~/.bashrc   # your Slurm project, once
 source ~/.bashrc
 source $WORKDIR/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay  # every session
 bash setup/download_assets.sh                      # models and dataset of the examples
-sbatch diagnostics/check_env.sh                    # first GPU job
+cd diagnostics && sbatch check_env.sh              # first GPU job
 ```
 
-Jobs are submitted from the repository root; logs go to `logs/`.
 Job scripts are standalone: they carry `#SBATCH --account=<project>` (edit
 it, or set `SBATCH_ACCOUNT` in `~/.bashrc`) and activate the environment
-themselves. Your own jobs: copy a template from `slurm/` and adapt the
+themselves. Logs and outputs land next to the script you submit.
+Your own jobs: copy a template from `slurm/` and adapt the
 lines marked `EDIT`.
 Step by step: [Getting started](https://emile-salaun.github.io/cines.ai-handbook/getting-started/).
 
@@ -56,8 +56,7 @@ cines.ai-handbook/
 ├── jobs/              # your own job scripts (not in git)
 ├── inference/         # chapter 3
 ├── training/          # chapter 4
-├── profiling/         # chapter 5
-└── logs/              # job logs (kept empty in git)
+└── profiling/         # chapter 5
 ```
 
 Folders are by topic; the reading order is that of the chapters of the

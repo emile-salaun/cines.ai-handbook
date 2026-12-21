@@ -143,16 +143,19 @@ export LD_LIBRARY_PATH="$ROCM_PATH/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 ## Check
 
+From the `diagnostics/` directory:
+
 === "MI300A"
 
     ```bash
-    sbatch diagnostics/check_env.sh
+    cd $WORKDIR/cines.ai-handbook/diagnostics
+    sbatch check_env.sh
     ```
 
 === "MI250X"
 
     ```bash
-    sbatch --constraint=MI250 --cpus-per-task=8 diagnostics/check_env.sh
+    sbatch --constraint=MI250 --cpus-per-task=8 check_env.sh
     ```
 
 `All checks passed.`, with `gfx942` (MI300A) or `gfx90a` (MI250X) on the

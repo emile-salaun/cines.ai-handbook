@@ -145,10 +145,10 @@ checkpoint: train_<jobid>/
 
 | Partition | Load | Throughput | Peak memory | Validation loss | Elapsed |
 |---|---|---|---|---|---|
-| MI300A | 6.6 s | 36402 tokens/s | 32.8 GiB | 2.949 → 2.479 | 00:01:53 |
-| MI250X | 4.5 s | 14253 tokens/s | 32.6 GiB | 2.948 → 2.479 | 00:02:55 |
+| MI300A | 6.6 s | 36402 tokens/s | 32.8 GiB | 2.683 → 2.500 | 00:01:53 |
+| MI250X | 4.5 s | 14253 tokens/s | 32.6 GiB | 2.683 → 2.500 | 00:02:55 |
 
-Prebuilt environment, measured 2026-12-04. The training loop itself took
+uv environment (torch 2.14.0+rocm10.1.0), measured 2026-12-04. The training loop itself took
 47 s on MI300A and 116 s on MI250X (one GCD). Elapsed:
 `sacct -X -j <jobid> -o Elapsed`.
 

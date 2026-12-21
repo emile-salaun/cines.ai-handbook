@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Image generation with Diffusers on one GPU: time per image, peak memory, PNG files.
 
-Usage: sbatch inference/generate_diffusers.sh, or in an allocation:
+Usage: cd inference && sbatch generate_diffusers.sh, or in an allocation:
     srun python inference/generate_diffusers.py [--model <repo_id>] [--steps <n>] [--guidance-scale <g>]
 Default: FLUX.1-schnell, 4 steps, no guidance, 1024x1024; about 34 GB in bf16, so it fits
 one MI300A and one MI250X GCD (64 GB). For another model, take --steps and

@@ -3,7 +3,7 @@
 # examples (HF_HOME, $WORKDIR/datasets) on a login node. Your own: hf download.
 # Usage: bash setup/download_assets.sh
 # Ref: https://dci.dci-gitlab.cines.fr/webextranet/software_stack/libraries/index.html
-set -euo pipefail
+set -eo pipefail
 
 if (($# > 0)); then
     echo "[download_assets] ERROR: no arguments. Your own model or dataset:" \
@@ -18,10 +18,19 @@ if [[ -n "${SLURMD_NODENAME:-}" ]]; then
     exit 1
 fi
 
-# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
-# uv environment instead: module purge; source <dir>/bin/activate
-# shellcheck source=/dev/null
-source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+# Python environment: the handbook uv environment if it exists, else
+# Adastra's prebuilt one. EDIT if yours is elsewhere.
+_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "${_repo}/.venv/bin/activate" ]]; then
+    if type module >/dev/null 2>&1; then module purge; fi
+    # shellcheck source=/dev/null
+    source "${_repo}/.venv/bin/activate"
+else
+    # shellcheck source=/dev/null
+    source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+fi
+set -u
+unset _repo
 export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
 unset HF_HUB_OFFLINE    # in case your shell has it set
 

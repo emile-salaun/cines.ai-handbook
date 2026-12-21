@@ -138,7 +138,7 @@ images: generate_diffusers_<jobid>/
 | MI300A | — | 1.56 s | 33.9 GiB | measured 2026-12-04 |
 | MI250X | — | 4.19 s | 34.8 GiB | measured 2026-12-04 |
 
-Prebuilt environment. Load to be measured again with Accelerate installed.
+uv environment. Load to be measured again with Accelerate installed.
 
 Ref: [Diffusers, text-to-image](https://huggingface.co/docs/diffusers/using-diffusers/conditional_image_generation),
 [FLUX.1-schnell model card](https://huggingface.co/black-forest-labs/FLUX.1-schnell).

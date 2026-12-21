@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fine-tune a causal language model on one GPU: bf16 mixed precision, plain PyTorch loop.
 
-Usage: sbatch training/train.sh, or in an allocation:
+Usage: cd training && sbatch train.sh, or in an allocation:
     srun python training/train.py [--model <repo_id or dir>] [--dataset <dir>]
         [--max-steps <n>] [--batch-size <n>] [--seq-len <n>] [--output-dir <dir>]
 Same on MI300A and MI250X. Saves the final model (bf16) to <output dir>/train_<job id>/.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Process placement and RCCL all_reduce check, one process per GPU (torchrun).
 
-Usage: sbatch diagnostics/check_dist.sh   (MI250X: --constraint=MI250 --gpus-per-node=8)
+Usage: cd diagnostics && sbatch check_dist.sh   (MI250X: --constraint=MI250 --gpus-per-node=8)
 Ref: https://dci.dci-gitlab.cines.fr/webextranet/software_stack/libraries/index.html
 """
 
