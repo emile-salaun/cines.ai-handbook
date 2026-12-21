@@ -113,10 +113,11 @@ In short, a script sets:
 
 - `HF_HOME=$WORKDIR/hf` — model and hub cache.
 - `HF_HUB_OFFLINE=1` — no internet on compute nodes.
-- `HF_DATASETS_CACHE=$SCRATCHDIR/hf/datasets` — dataset cache.
-- Other caches in `$SCRATCHDIR` (vLLM, Triton, uv).
+- `HF_DATASETS_CACHE=$SCRATCHDIR/hf/datasets` — dataset cache (scripts that load a dataset).
+- Other caches in `$SCRATCHDIR` (vLLM, Triton).
 - A fresh MIOpen cache under `/tmp` for the job (`MIOPEN_USER_DB_PATH`,
-  `MIOPEN_CUSTOM_CACHE_DIR`).
+  `MIOPEN_CUSTOM_CACHE_DIR`) — only in the scripts that use convolutions
+  (`generate_diffusers.sh` and the `slurm/` templates).
 
 To do the same by hand in a shell, export the same variables, for example:
 

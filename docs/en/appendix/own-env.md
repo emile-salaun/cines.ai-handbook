@@ -143,12 +143,15 @@ export LD_LIBRARY_PATH="$ROCM_PATH/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 ## Check
 
-From the `diagnostics/` directory:
+First go to the `diagnostics/` directory (both tabs below run from there):
+
+```bash
+cd $WORKDIR/cines.ai-handbook/diagnostics
+```
 
 === "MI300A"
 
     ```bash
-    cd $WORKDIR/cines.ai-handbook/diagnostics
     sbatch check_env.sh
     ```
 

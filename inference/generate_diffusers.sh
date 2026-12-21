@@ -3,7 +3,7 @@
 # one GPU, black-forest-labs/FLUX.1-schnell.
 # Before: hf download black-forest-labs/FLUX.1-schnell --exclude "flux1-schnell.safetensors" --exclude "ae.safetensors"
 # Usage: cd inference && sbatch generate_diffusers.sh
-#        sbatch --constraint=MI250 --cpus-per-task=8 inference/generate_diffusers.sh   # MI250X
+#        sbatch --constraint=MI250 --cpus-per-task=8 generate_diffusers.sh   # MI250X
 # Ref: https://huggingface.co/docs/diffusers/using-diffusers/conditional_image_generation
 #SBATCH --account=<project>           # EDIT: your project (myproject -l)
 #SBATCH --constraint=MI300
