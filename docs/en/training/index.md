@@ -23,7 +23,7 @@ Train and fine-tune on 1 GPU and 1 node: DDP, LoRA/PEFT, FSDP, DeepSpeed, Accele
 
 <div class="cines-steps" markdown>
 
-1. [Fine-tune on one GPU](single-gpu.md): a plain PyTorch loop in bf16 mixed
+1. [Fine-tune on one GPU](single_gpu.md): a plain PyTorch loop in bf16 mixed
    precision, validation loss, saved model.
 
 </div>

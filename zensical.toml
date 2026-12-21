@@ -7,7 +7,7 @@ site_author = "CINES"
 site_url = "https://emile-salaun.github.io/cines.ai-handbook/"
 repo_url = "https://github.com/emile-salaun/cines.ai-handbook"
 repo_name = "cines.ai-handbook"
-edit_uri = "edit/main/docs/en/"
+edit_uri = "edit/dev/docs/en/"
 docs_dir = "docs/en"
 site_dir = "site"
 copyright = "Copyright &copy; 2026 CINES — Apache License 2.0"
@@ -37,7 +37,10 @@ nav = [
     { "Serve a model with vLLM" = "inference/serve.md" },
     { "Generate images with Diffusers" = "inference/diffusers.md" },
   ] },
-  { "4 · Training & fine-tuning" = "training/index.md" },
+  { "4 · Training & fine-tuning" = [
+    "training/index.md",
+    { "Fine-tune on one GPU" = "training/single_gpu.md" },
+  ] },
   { "5 · Profiling" = "profiling/index.md" },
   { "A · Appendix" = [
     "appendix/index.md",

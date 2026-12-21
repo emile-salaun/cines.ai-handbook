@@ -59,6 +59,7 @@ def parse_args():
     parser.add_argument("--split", default="train", help="dataset split (default: %(default)s)")
     parser.add_argument("--column", default="text", help="text column to tokenize (default: %(default)s)")
     parser.add_argument("--samples", type=int, default=1000, help="samples to tokenize")
+    parser.add_argument("--no-dataset", action="store_true", help="check the model only, skip the dataset")
     return parser.parse_args()
 
 
@@ -157,7 +158,7 @@ def main():
         print(f"  {var}={os.environ.get(var, '<unset>')}")
     check(os.environ.get("HF_HUB_OFFLINE") == "1", "HF_HUB_OFFLINE=1")
     dataset, config = args.dataset, args.config
-    if dataset is None:  # handbook example dataset
+    if not args.no_dataset and dataset is None:  # handbook example dataset
         dataset, config = default_dataset(), config or "wikitext-2-raw-v1"
     tokenizer = check_model(args.model)
     if dataset:

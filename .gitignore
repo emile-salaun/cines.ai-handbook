@@ -17,6 +17,7 @@ venv/
 .ruff_cache/
 
 # Job outputs that may land in the repository
+jobs/
 *.out
 *.err
 core.*
