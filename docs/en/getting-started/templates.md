@@ -2,8 +2,8 @@
 
 **Goal:** write the batch script of your own job, starting from a template.
 
-**Before you start:** a login shell in the repository, after `source env.sh`
-(see [Set up your environment](setup.md)).
+**Before you start:** a login shell in the repository, with your environment
+activated (see [Set up your environment](setup.md)).
 
 The handbook examples come with ready-to-run scripts (`diagnostics/*.sh`).
 For your own work, copy a template from `slurm/` and adapt it: every line to
@@ -22,8 +22,8 @@ cp slurm/single_gpu.sh jobs/my_job.sh
 ```
 
 `jobs/` is ignored by git: your scripts stay out of the handbook's files.
-Submit from the repository root: the script sources `env.sh` and writes to
-`logs/`, both relative to it.
+Submit from the repository root: the script writes to `logs/`, relative to
+it.
 
 ## Adapt the EDIT lines
 
@@ -42,16 +42,17 @@ Then, on both node types:
 
 The other lines stay as they are:
 
-- `#SBATCH --account=<project>`: `env.sh` replaces it with your project
-  (`SBATCH_ACCOUNT`). Without `source env.sh`, the submission fails with
+- `#SBATCH --account=<project>`: **EDIT** — set your project here, or rely on
+  `SBATCH_ACCOUNT` in `~/.bashrc`. Without either, the submission fails with
   `Problem with your account on project <project>_mi300`.
 - `--gpus-per-node=1` (`single_gpu`): on shared nodes, a job must ask for at
   least one GPU.
-- `source env.sh`: project, Python environment, offline mode, MIOpen cache.
+- The standalone header: activates the Python environment and sets
+  `HF_HOME`, `HF_HUB_OFFLINE`, the caches and the MIOpen cache. Keep it as is.
 
 ## Before submitting
 
-- [ ] `source env.sh` done in this shell, `[env] ACCOUNT=` shows your project.
+- [ ] `--account` set on the script (or `SBATCH_ACCOUNT` in `~/.bashrc`).
 - [ ] `--constraint` and the CPU/GPU counts match the same node type.
 - [ ] `--time` covers the run, with a margin: a short time starts sooner.
 - [ ] The models and data are on disk: compute nodes have no internet.
@@ -73,7 +74,7 @@ one-off change: `sbatch --time=01:00:00 jobs/my_job.sh`.
 
 | Failure | Cause |
 |---|---|
-| `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: `source env.sh`, check the `[env] ACCOUNT=` line |
+| `sbatch: error: Problem with your account on project <project>_mi300` | `--account` not set on the script and no `SBATCH_ACCOUNT` in `~/.bashrc`: see [Set up your environment](setup.md) |
 | no log file | submitted outside the repository root (`logs/` not found) |
 
 Ref: [Adastra doc, Job submission](https://dci.dci-gitlab.cines.fr/webextranet/user_support/index.html).

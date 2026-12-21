@@ -2,8 +2,8 @@
 """Client of a vLLM server (OpenAI API): one request alone (latency), then many requests
 at once (throughput, latency under load); answers in JSON Lines.
 
-Usage: run by inference/vllm_serve.sh, or on the node of the server:
-    python inference/vllm_client.py [--base-url http://127.0.0.1:8000/v1] [--concurrency <n>]
+Usage: run by vllm_serve.sh, or on the node of the server:
+    python vllm_client.py [--base-url http://127.0.0.1:8000/v1] [--concurrency <n>]
 Uses only the openai package (installed with vLLM): no GPU, no model files.
 Ref: https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html
 """
@@ -18,7 +18,17 @@ import time
 
 from openai import APIConnectionError, AsyncOpenAI
 
-from common import output_path, prompt_list
+# The same prompts as generate_hf.py and vllm_batch.py, to compare the throughputs.
+PROMPTS = (
+    "Explain what a GPU is in two sentences.",
+    "Write a haiku about supercomputers.",
+    "Give three tips to write clean Python code.",
+    "What is the difference between a process and a thread?",
+    "Summarize the water cycle for a ten-year-old.",
+    "Translate 'The job finished successfully' into French.",
+    "List four uses of large language models in science.",
+    "Why does training a neural network need a lot of memory?",
+)
 
 
 def parse_args():
@@ -32,7 +42,7 @@ def parse_args():
     add("--concurrency", type=int, default=64,
         help="requests in flight at the same time, like users (%(default)s)")
     add("--max-new-tokens", type=int, default=128, help="(%(default)s)")
-    add("--output-dir", help="answers directory (default: logs/generations)")
+    add("--output-dir", default=".", help="answers directory (default: current directory)")
     return parser.parse_args()
 
 
@@ -60,7 +70,7 @@ async def run(args, path):
     print(f"model={model} base_url={args.base_url} prompts={args.prompts} "
           f"concurrency={args.concurrency} max_new_tokens={args.max_new_tokens}", flush=True)
 
-    prompts = prompt_list(args.prompts)
+    prompts = [PROMPTS[i % len(PROMPTS)] for i in range(args.prompts)]
     await ask(client, model, prompts[0], args.max_new_tokens)  # warm-up: not timed
     answer, n, seconds = await ask(client, model, prompts[0], args.max_new_tokens)
     print(f"single request: {seconds:.2f} s, {n} tokens")
@@ -80,7 +90,7 @@ async def run(args, path):
 
     n_tokens = sum(n for _, n, _ in results)
     latencies = sorted(s for _, _, s in results)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(args.output_dir, exist_ok=True)
     with open(path, "w") as f:
         for prompt, (answer, _, _) in zip(prompts, results):
             f.write(json.dumps({"prompt": prompt, "answer": answer}) + "\n")
@@ -89,13 +99,14 @@ async def run(args, path):
     print(f"throughput: {n_tokens / elapsed:.0f} tokens/s, {len(prompts) / elapsed:.2f} requests/s")
     print(f"latency per request: median {statistics.median(latencies):.2f} s, "
           f"90th percentile {latencies[int(0.9 * (len(latencies) - 1))]:.2f} s")
-    print(f"answers: {os.path.relpath(path)}", flush=True)
+    print(f"answers: {os.path.normpath(path)}", flush=True)
     return 0
 
 
 def main():
     args = parse_args()
-    path = output_path(args.output_dir, "vllm_serve")
+    job = os.environ.get("SLURM_JOB_ID", "local")  # answers named like the job log
+    path = os.path.join(args.output_dir, f"vllm_serve_{job}.jsonl")
     return asyncio.run(run(args, path))
 
 

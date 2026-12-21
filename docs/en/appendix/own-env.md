@@ -121,19 +121,19 @@ uv pip install --no-build-isolation <package>
 
 ## Use it with the handbook job scripts
 
-In the handbook's `env.local.sh`:
+Each job script activates the prebuilt environment with its own `source`
+line. Edit that line in each script you use, to source your environment
+instead:
 
 ```bash
-AI_ENV=uv
-AI_UV_VENV_PATH=$WORKDIR/myenv
+source $WORKDIR/myenv/bin/activate
 ```
 
-Open a new shell, `source env.sh`: the `[env] Python environment (uv)` line
-shows your environment, and every job script that sources `env.sh` uses it.
+Then submit the script as usual: it runs with your environment.
 
 Jobs that compile at run time (DeepSpeed operations, for example) also need
-the SDK. Add to `env.local.sh`, with the path printed by
-`rocm-sdk path --root`:
+the SDK. Add the exports below to the same job script, after the `source`
+line, with the path printed by `rocm-sdk path --root`:
 
 ```bash
 export ROCM_PATH=<path printed by rocm-sdk path --root>
@@ -164,14 +164,14 @@ ROCm version the node's driver does not support.
 | Symptom | Cause, fix |
 |---|---|
 | `uv: command not found` | `~/.local/bin` not in `PATH`: see [Install uv](#install-uv), then open a new shell. |
-| `[env] WARNING: LD_LIBRARY_PATH contains system ROCm libraries` | System ROCm modules loaded: `module purge` before `source env.sh`. |
+| `[env] WARNING: LD_LIBRARY_PATH contains system ROCm libraries` | System ROCm modules loaded: `module purge` before activating the environment. |
 | `GPU 0 matmul` fails, arch missing | The wheel has no GPU code for the node: add its `device-*` extra (`device-gfx942`, `device-gfx90a`). |
 | HIP error at the first GPU operation | ROCm version too recent for the node's driver: try an older one. |
 | Compilation fails, `hip` headers or symbols not found | SDK and PyTorch in different ROCm versions: compare `rocm-sdk version` and `torch.version.hip`. |
 | Disk quota exceeded (inodes) | Too many files in `$WORKDIR`: `du -s --inodes $WORKDIR/*`, remove unused environments. |
 | `$SCRATCHDIR` full | Download cache: `uv cache clean`. |
 | Environment broken after a few weeks | It was in `$SCRATCHDIR` (purged): keep environments in `$WORKDIR`. |
-| `[env] Python environment (prebuilt)` instead of `(uv)` | `AI_ENV=uv` missing from `env.local.sh`, or `env.sh` sourced before the edit: open a new shell, `source env.sh`. |
+| Job runs with the prebuilt environment instead of yours | The `source` line of the job script was not edited: see [Use it with the handbook job scripts](#use-it-with-the-handbook-job-scripts). |
 
 Ref: [AMD, Install PyTorch for ROCm](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html),
 [uv, Installation](https://docs.astral.sh/uv/getting-started/installation/),

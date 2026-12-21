@@ -3,7 +3,7 @@
 **Goal:** before any performance measurement, check that each process uses
 its own GPU and that RCCL works between the GPUs of a node.
 
-**Before you start:** a login shell in the repository, after `source env.sh`
+**Before you start:** a login shell in the repository, with your project set
 (see [Set up your environment](setup.md)).
 
 ## One node
@@ -11,16 +11,22 @@ its own GPU and that RCCL works between the GPUs of a node.
 `diagnostics/check_dist.sh` is built from the [template](templates.md)
 `slurm/single_node.sh`: torchrun, one process per GPU, the whole node.
 
+Submit from the `diagnostics/` directory:
+
+```bash
+cd $WORKDIR/cines.ai-handbook/diagnostics
+```
+
 === "MI300A"
 
     ```bash
-    sbatch diagnostics/check_dist.sh
+    sbatch check_dist.sh
     ```
 
 === "MI250X"
 
     ```bash
-    sbatch --constraint=MI250 --gpus-per-node=8 diagnostics/check_dist.sh
+    sbatch --constraint=MI250 --gpus-per-node=8 check_dist.sh
     ```
 
 ### What to look at
@@ -54,9 +60,9 @@ One line per process, then the all_reduce result:
 
 | Failure | Cause |
 |---|---|
-| `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](setup.md) |
+| `sbatch: error: Problem with your account on project <project>_mi300` | `--account` not set on the script and no `SBATCH_ACCOUNT` in `~/.bashrc`: see [Set up your environment](setup.md) |
 | two ranks with the same `gpu` | `--nproc_per_node` larger than the number of GPUs (`--gpus-per-node`): give both the same value |
-| `FAIL: all_reduce`, or the job hangs until its `--time` | RCCL problem: uncomment the `NCCL_DEBUG` lines at the end of `env.sh`, run again, and send the log to [CINES support](https://dci.dci-gitlab.cines.fr/webextranet/user_support/index.html) |
+| `FAIL: all_reduce`, or the job hangs until its `--time` | RCCL problem: add `export NCCL_DEBUG=INFO` to the script header (and `NCCL_DEBUG_SUBSYS=INIT,NET` if needed), run again, and send the log to [CINES support](https://dci.dci-gitlab.cines.fr/webextranet/user_support/index.html) |
 
 Ref: [Adastra doc, Software stack, libraries](https://dci.dci-gitlab.cines.fr/webextranet/software_stack/libraries/index.html).
 

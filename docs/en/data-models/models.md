@@ -3,7 +3,7 @@
 **Goal:** put a model from the Hugging Face Hub in your cache (`$HF_HOME`), so
 that jobs can load it offline.
 
-**Before you start:** a login shell in the repository, after `source env.sh`
+**Before you start:** a login shell with the Python environment active
 (see [Set up your environment](../getting-started/setup.md)).
 
 ## Command
@@ -44,8 +44,8 @@ To load it in a job: [Load a model and a dataset in a job](offline.md#in-your-ow
 
 | Failure | Cause |
 |---|---|
-| `hf: command not found` | environment not active: `source env.sh` |
-| path under `~/.cache/huggingface` | `env.sh` not sourced: `HF_HOME` is not set; download again after `source env.sh` |
+| `hf: command not found` | environment not active: activate it (see [Set up your environment](../getting-started/setup.md)) |
+| path under `~/.cache/huggingface` | `HF_HOME` is not set: `export HF_HOME=$WORKDIR/hf`, then download again |
 | error about offline mode | command run on a compute node (in a job, or with `srun`), or `HF_HUB_OFFLINE=1` set in your shell: download from a login shell (the `salloc` shell works too) |
 | `401` or `403`, `GatedRepoError` | gated model: see below |
 | `Disk quota exceeded` | see [Disk space](#disk-space) |
@@ -63,9 +63,8 @@ Jobs do not need the token: they read the files already in your cache.
 
 !!! cines "Hugging Face token"
     `hf auth login` stores your token in `HF_TOKEN_PATH`
-    (`~/.cache/huggingface/token`), not in `HF_HOME`: a model cache shared in
-    the project never contains your token. Never write the token in
-    `env.local.sh` or in a script.
+    `~/.cache/huggingface/token`), not in `HF_HOME`: a model cache shared in
+    the project never contains your token. Never write the token in a script.
 
 ## A model from elsewhere
 
@@ -89,8 +88,8 @@ hf cache rm model/Qwen/Qwen2.5-1.5B
 A download you stopped and will not resume leaves partial files that
 `hf cache ls` does not count: `hf cache prune` removes them.
 
-To share one cache within the project, see
-[Change a setting](../getting-started/setup.md#change-a-setting)
-(`HF_HOME=$SHAREDWORKDIR/hf`).
+To share one cache within the project, set `HF_HOME=$SHAREDWORKDIR/hf` in
+your shell (see
+[What the job scripts set](../getting-started/setup.md#what-the-job-scripts-set)).
 
 Ref: [Adastra doc, Software stack, libraries](https://dci.dci-gitlab.cines.fr/webextranet/software_stack/libraries/index.html).

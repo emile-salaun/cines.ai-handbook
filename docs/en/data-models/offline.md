@@ -3,7 +3,7 @@
 **Goal:** check that a job loads the model and the dataset without internet,
 and write the same loads in your own job.
 
-**Before you start:** a login shell in the repository, after `source env.sh`
+**Before you start:** a login shell in the repository, with your project set
 (see [Set up your environment](../getting-started/setup.md)); the model and
 the dataset downloaded ([Download a model](models.md), [Get a
 dataset](datasets.md)).
@@ -17,24 +17,28 @@ adds the dataset, with the paths and sizes of both.
 `slurm/single_gpu.sh`. It loads `Qwen/Qwen2.5-0.5B` and `$WORKDIR/datasets/wikitext`,
 downloaded by `bash setup/download_assets.sh`.
 
-From the repository root:
+Submit from the `diagnostics/` directory:
+
+```bash
+cd $WORKDIR/cines.ai-handbook/diagnostics
+```
 
 === "MI300A"
 
     ```bash
-    sbatch diagnostics/check_data.sh
+    sbatch check_data.sh
     ```
 
 === "MI250X"
 
     ```bash
-    sbatch --constraint=MI250 --cpus-per-task=8 diagnostics/check_data.sh
+    sbatch --constraint=MI250 --cpus-per-task=8 check_data.sh
     ```
 
 Your own model and dataset, in an [interactive session](../getting-started/interactive.md):
 
 ```bash
-srun python diagnostics/check_data.py --model <repo_id or dir> --dataset <dir> [--config <name>] [--split <name>] [--column <name>]
+srun --export=ALL,HF_HUB_OFFLINE=1 python diagnostics/check_data.py --model <repo_id or dir> --dataset <dir> [--config <name>] [--split <name>] [--column <name>]
 ```
 
 `--model` takes a Hugging Face id or a model directory (`$WORKDIR/models/<name>`);
@@ -67,7 +71,7 @@ All checks passed.
 | `does not appear to have a file named …` | a file was left out by `--exclude` / `--include`: download again without it |
 | `load_dataset("<repo_id>")` fails | datasets of the handbook are loaded by path: `load_dataset(f"{os.environ['WORKDIR']}/datasets/<name>")` |
 | `[FAIL] HF_HUB_OFFLINE=1` | script run on a login node: run it with `sbatch` or `srun` |
-| `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](../getting-started/setup.md) |
+| `sbatch: error: Problem with your account on project <project>_mi300` | `--account` not set on the script and no `SBATCH_ACCOUNT` in `~/.bashrc`: see [Set up your environment](../getting-started/setup.md) |
 | the model asks for `trust_remote_code=True` | it runs Python code shipped with the model: read that code before allowing it |
 
 ## In your own job
@@ -94,9 +98,16 @@ path = os.path.join(os.environ["WORKDIR"], "datasets", "wikitext")
 dataset = load_dataset(path, "wikitext-2-raw-v1", split="train")
 ```
 
-In the job script, `source env.sh` before `python` sets `HF_HOME`,
-`HF_DATASETS_CACHE` and `HF_HUB_OFFLINE=1`. Without `env.sh`: the `export`
-lines of [What `env.sh` sets](../getting-started/setup.md#what-envsh-sets).
+In your own job script, use the standalone header before `python`: activate
+the environment and export
+
+```bash
+export HF_HOME=$WORKDIR/hf
+export HF_DATASETS_CACHE=$SCRATCHDIR/hf/datasets
+export HF_HUB_OFFLINE=1
+```
+
+See [What the job scripts set](../getting-started/setup.md#what-the-job-scripts-set).
 
 ## Reference result
 

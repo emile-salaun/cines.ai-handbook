@@ -1,6 +1,3 @@
-# Personal settings (Slurm project, path overrides)
-env.local.sh
-
 # Job logs (the directory itself is kept: Slurm needs it before the job starts)
 logs/*
 !logs/.gitkeep

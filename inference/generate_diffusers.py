@@ -24,7 +24,6 @@ import diffusers  # noqa: E402
 import transformers  # noqa: E402
 from diffusers import DiffusionPipeline  # noqa: E402
 
-from common import output_path  # noqa: E402
 
 PROMPTS = (
     "A lighthouse on a rocky coast at sunset, oil painting",
@@ -48,14 +47,14 @@ def parse_args():
     add("--height", type=int, default=1024, help="(%(default)s)")
     add("--width", type=int, default=1024, help="(%(default)s)")
     add("--seed", type=int, default=0, help="image i uses seed + i: same images at every run")
-    add("--output-dir", help="images directory (default: logs/generations)")
+    add("--output-dir", default=".", help="images directory (default: current directory)")
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
-    path = output_path(args.output_dir, "generate_diffusers")
-    out_dir = os.path.splitext(path)[0]  # <output dir>/generate_diffusers_<job id>/
+    job = os.environ.get("SLURM_JOB_ID", "local")  # <output dir>/generate_diffusers_<job id>/
+    out_dir = os.path.join(args.output_dir, f"generate_diffusers_{job}")
     if not torch.cuda.is_available():
         print("[WARN] no GPU visible: running on CPU")
     device = "cuda" if torch.cuda.is_available() else "cpu"

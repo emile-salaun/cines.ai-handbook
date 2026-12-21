@@ -5,7 +5,7 @@
 #        sbatch --array=0-$(( $(wc -l < jobs/args.txt) - 1 )) jobs/my_sweep.sh
 # MI250X: --constraint=MI250 --cpus-per-task=8
 # Ref: https://dci.dci-gitlab.cines.fr/webextranet/user_support/index.html
-#SBATCH --account=<project>           # leave as is: env.sh sets your project (SBATCH_ACCOUNT)
+#SBATCH --account=<project>           # EDIT: your project (myproject -l)
 #SBATCH --constraint=MI300            # EDIT: node type, MI300 (MI300A) or MI250 (MI250X)
 #SBATCH --array=0-3                   # default 4 tasks; set it on the sbatch command line
 #SBATCH --nodes=1                     # one node per task
@@ -19,7 +19,13 @@
 #SBATCH --error=logs/%x_%A_%a.out     # errors in the same file
 
 set -euo pipefail                     # stop at the first error
-source env.sh                         # project, Python environment, offline mode, MIOpen cache
+# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
+# uv environment instead: module purge; source <dir>/bin/activate
+# shellcheck source=/dev/null
+source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+
+export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
+export HF_HUB_OFFLINE=1                      # no internet on compute nodes
 
 args_file=jobs/args.txt               # EDIT: arguments file, one run per line
 

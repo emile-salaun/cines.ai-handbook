@@ -81,7 +81,8 @@ hide:
 <div class="cines-steps" markdown>
 
 1. **Set up once** on a login node: clone the repository, set your Slurm
-   project, `source env.sh`. → [Set up your environment](getting-started/setup.md)
+   project (`SBATCH_ACCOUNT` in `~/.bashrc` or `--account` per script),
+   activate the Python environment. → [Set up your environment](getting-started/setup.md)
 2. **Run your first GPU job** and check the environment.
    → [First job](getting-started/first-job.md)
 3. **Check GPUs and communications** before running on several GPUs.

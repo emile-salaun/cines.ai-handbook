@@ -4,7 +4,7 @@
 #        sbatch jobs/my_job.sh
 # MI250X: --constraint=MI250 --cpus-per-task=8
 # Ref: https://dci.dci-gitlab.cines.fr/webextranet/user_support/index.html
-#SBATCH --account=<project>           # leave as is: env.sh sets your project (SBATCH_ACCOUNT)
+#SBATCH --account=<project>           # EDIT: your project (myproject -l)
 #SBATCH --constraint=MI300            # EDIT: node type, MI300 (MI300A) or MI250 (MI250X)
 #SBATCH --nodes=1                     # one node
 #SBATCH --ntasks=1                    # one process
@@ -17,7 +17,13 @@
 #SBATCH --error=logs/%x_%j.out        # errors in the same file
 
 set -euo pipefail                     # stop at the first error
-source env.sh                         # project, Python environment, offline mode, MIOpen cache
+# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
+# uv environment instead: module purge; source <dir>/bin/activate
+# shellcheck source=/dev/null
+source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+
+export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
+export HF_HUB_OFFLINE=1                      # no internet on compute nodes
 
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK}"    # CPU threads = allocated cores
 

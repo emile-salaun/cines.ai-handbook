@@ -74,15 +74,16 @@ EOF
 
 ## Use it with the handbook job scripts
 
-In the handbook's `env.local.sh`:
+In `vllm_batch.sh` and `vllm_serve.sh`, replace the `source …/activate.poverlay`
+line with:
 
 ```bash
-AI_ENV=uv
-AI_UV_VENV_PATH=$WORKDIR/vllm-env
+module purge
+source $WORKDIR/vllm-env/bin/activate
 ```
 
-Then `source env.sh`: the `[env] Python environment (uv)` line shows
-`vllm-env`.
+Then submit from the `inference/` directory, as in the
+[vLLM pages](../inference/vllm.md).
 
 ## Check
 
@@ -115,7 +116,6 @@ Then run [Batch generation with vLLM](../inference/vllm.md).
 | Compilation fails, `hip` headers or `hipcc` not found | The SDK `export` lines were not run in this shell: run them, then the vLLM line again. |
 | `No module named 'runai_model_streamer'` | `uv pip install "runai-model-streamer==0.18.1"`. |
 | `NCCL error: unhandled cuda error` at start-up | vLLM forked its processes: the handbook `.sh` scripts set `VLLM_WORKER_MULTIPROC_METHOD=spawn`; set it in your own scripts. |
-| `[env] Python environment (prebuilt)` instead of `(uv)` | `AI_ENV=uv` missing from `env.local.sh`, or `env.sh` not sourced again after the edit. |
 
 Ref: [vLLM, Installation on ROCm (build from source)](https://docs.vllm.ai/en/latest/getting_started/installation/gpu.html),
 [AMD, Install PyTorch for ROCm](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html).

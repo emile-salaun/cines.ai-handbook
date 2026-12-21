@@ -2,7 +2,7 @@
 
 **Goal:** have a dataset on Adastra in a directory, and load it by its path.
 
-**Before you start:** a login shell in the repository, after `source env.sh`
+**Before you start:** a login shell with the Python environment active
 (see [Set up your environment](../getting-started/setup.md)).
 
 ## Public datasets ($DSDIR)
@@ -105,7 +105,7 @@ du -s --inodes $WORKDIR/datasets/*       # number of files of each dataset
 
 | Failure | Cause |
 |---|---|
-| `hf: command not found` | environment not active: `source env.sh` |
-| `Disk quota exceeded`, under `~/.cache/huggingface/datasets` | `env.sh` not sourced where the dataset is loaded: `HF_DATASETS_CACHE` is not set, the Arrow cache goes to your small home directory |
+| `hf: command not found` | environment not active: activate it (see [Set up your environment](../getting-started/setup.md)) |
+| `Disk quota exceeded`, under `~/.cache/huggingface/datasets` | `HF_DATASETS_CACHE` is not set where the dataset is loaded: the Arrow cache goes to your small home directory |
 
 Ref: [Adastra doc, Data storage and transfers](https://dci.dci-gitlab.cines.fr/webextranet/data_storage_and_transfers/index.html).

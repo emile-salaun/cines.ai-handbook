@@ -4,7 +4,7 @@
 # Usage: sbatch training/train.sh
 #        sbatch --constraint=MI250 --cpus-per-task=8 training/train.sh   # MI250X
 # Ref: https://pytorch.org/docs/stable/amp.html
-#SBATCH --account=<project>
+#SBATCH --account=<project>           # EDIT: your project (myproject -l)
 #SBATCH --constraint=MI300
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -13,11 +13,17 @@
 #SBATCH --threads-per-core=1
 #SBATCH --time=00:15:00
 #SBATCH --job-name=train
-#SBATCH --output=logs/%x_%j.out
-#SBATCH --error=logs/%x_%j.out
+#SBATCH --output=%x_%j.out
 
 set -euo pipefail
-source env.sh
+# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
+# uv environment instead: module purge; source <dir>/bin/activate
+# shellcheck source=/dev/null
+source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+
+export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
+export HF_HUB_OFFLINE=1                      # no internet on compute nodes
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-${SCRATCHDIR}/hf/datasets}"
 
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
-python training/train.py
+python train.py "$@"

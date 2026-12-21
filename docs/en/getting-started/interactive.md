@@ -65,13 +65,16 @@ squeue --me -O JobID,NodeList,TimeLeft   # node and time left
 
 ## Run commands on the node
 
-In this shell, `source env.sh`: it activates the Python environment, and the
-commands sent to the compute node with `srun` run offline (`HF_HUB_OFFLINE=1`).
-The shell itself stays online: downloads work there.
+In this shell, activate the Python environment and export the Hugging Face
+variables: the shell itself stays on the login node and stays online
+(downloads work there), while commands sent to the compute node with `srun`
+run offline (`HF_HUB_OFFLINE=1`).
 
 ```bash
-source env.sh
-srun python diagnostics/check_env.py
+source $WORKDIR/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay
+export HF_HOME=$WORKDIR/hf
+export HF_HUB_OFFLINE=1
+srun --export=ALL,HF_HUB_OFFLINE=1 python diagnostics/check_env.py
 ```
 
 Several GPUs:
@@ -79,14 +82,14 @@ Several GPUs:
 === "MI300A"
 
     ```bash
-    OMP_NUM_THREADS=24 srun torchrun --standalone --nproc_per_node=4 \
+    OMP_NUM_THREADS=24 srun --export=ALL,HF_HUB_OFFLINE=1 torchrun --standalone --nproc_per_node=4 \
         diagnostics/check_dist.py
     ```
 
 === "MI250X"
 
     ```bash
-    OMP_NUM_THREADS=8 srun torchrun --standalone --nproc_per_node=8 \
+    OMP_NUM_THREADS=8 srun --export=ALL,HF_HUB_OFFLINE=1 torchrun --standalone --nproc_per_node=8 \
         diagnostics/check_dist.py
     ```
 
@@ -95,7 +98,7 @@ even when idle.
 
 | Failure | Cause |
 |---|---|
-| `python: No such file or directory`, or `No module named 'torch'` | `env.sh` not sourced in the `salloc` shell: `source env.sh`, then the `srun` command again |
+| `python: No such file or directory`, or `No module named 'torch'` | environment not activated in the `salloc` shell: activate it, then the `srun` command again |
 | `offline load` fails in `check_env.py` | model not downloaded: `bash setup/download_assets.sh` in this shell or a login shell |
 
 ## Interact with a running job

@@ -4,7 +4,7 @@
 #        sbatch jobs/my_job.sh
 # MI250X: --constraint=MI250 --gpus-per-node=8
 # Ref: https://dci.dci-gitlab.cines.fr/webextranet/software_stack/libraries/index.html
-#SBATCH --account=<project>           # leave as is: env.sh sets your project (SBATCH_ACCOUNT)
+#SBATCH --account=<project>           # EDIT: your project (myproject -l)
 #SBATCH --constraint=MI300            # EDIT: node type, MI300 (MI300A) or MI250 (MI250X)
 #SBATCH --nodes=2                     # EDIT: number of nodes
 #SBATCH --gpus-per-node=4             # EDIT: all GPUs of a node, 4 (MI300A) or 8 (MI250X)
@@ -15,7 +15,13 @@
 #SBATCH --error=logs/%x_%j.out        # errors in the same file
 
 set -euo pipefail                     # stop at the first error
-source env.sh                         # project, Python environment, offline mode, MIOpen cache
+# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
+# uv environment instead: module purge; source <dir>/bin/activate
+# shellcheck source=/dev/null
+source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+
+export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
+export HF_HUB_OFFLINE=1                      # no internet on compute nodes
 
 # First node of the job: rendezvous point of torchrun.
 MASTER_ADDR="$(scontrol show hostnames "${SLURM_JOB_NODELIST}" | head -n 1)"

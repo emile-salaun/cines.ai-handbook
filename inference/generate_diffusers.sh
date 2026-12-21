@@ -5,7 +5,7 @@
 # Usage: sbatch inference/generate_diffusers.sh
 #        sbatch --constraint=MI250 --cpus-per-task=8 inference/generate_diffusers.sh   # MI250X
 # Ref: https://huggingface.co/docs/diffusers/using-diffusers/conditional_image_generation
-#SBATCH --account=<project>
+#SBATCH --account=<project>           # EDIT: your project (myproject -l)
 #SBATCH --constraint=MI300
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
@@ -14,11 +14,16 @@
 #SBATCH --threads-per-core=1
 #SBATCH --time=00:20:00
 #SBATCH --job-name=generate_diffusers
-#SBATCH --output=logs/%x_%j.out
-#SBATCH --error=logs/%x_%j.out
+#SBATCH --output=%x_%j.out
 
 set -euo pipefail
-source env.sh
+# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
+# uv environment instead: module purge; source <dir>/bin/activate
+# shellcheck source=/dev/null
+source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+
+export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
+export HF_HUB_OFFLINE=1                      # no internet on compute nodes
 
 export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK}"
-python inference/generate_diffusers.py
+python generate_diffusers.py "$@"

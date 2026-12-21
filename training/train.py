@@ -41,15 +41,14 @@ def parse_args():
     add("--seq-len", type=int, default=1024, help="tokens per sequence (%(default)s)")
     add("--lr", type=float, default=2e-5, help="peak learning rate (%(default)s)")
     add("--log-every", type=int, default=20, help="steps between log lines (%(default)s)")
-    add("--output-dir", help="checkpoint directory (default: logs/checkpoints)")
+    add("--output-dir", help="checkpoint directory (default: current directory)")
     return parser.parse_args()
 
 
 def checkpoint_path(output_dir):
-    """<output dir>/train_<job id>, named like the job log; default: logs/checkpoints/."""
+    """<output dir>/train_<job id>, named like the job log; default: current directory."""
     if not output_dir:
-        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        output_dir = os.path.join(repo, "logs", "checkpoints")
+        output_dir = "."
     return os.path.join(output_dir, f"train_{os.environ.get('SLURM_JOB_ID', 'local')}")
 
 

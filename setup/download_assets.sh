@@ -18,8 +18,11 @@ if [[ -n "${SLURMD_NODENAME:-}" ]]; then
     exit 1
 fi
 
-# shellcheck source=env.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
+# Python environment: Adastra's prebuilt one. EDIT if yours is elsewhere.
+# uv environment instead: module purge; source <dir>/bin/activate
+# shellcheck source=/dev/null
+source "${WORKDIR}/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay"
+export HF_HOME="${HF_HOME:-${WORKDIR}/hf}"   # where `hf download` put the model
 unset HF_HUB_OFFLINE    # in case your shell has it set
 
 if ! command -v hf >/dev/null 2>&1; then

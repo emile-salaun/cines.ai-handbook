@@ -25,20 +25,20 @@ environment, and the base of the uv environment (no group).
 | Public datasets provided by CINES (read-only) | `$DSDIR` | — |
 | Dataset cache (Arrow files, rebuilt when missing) | `$HF_DATASETS_CACHE` (`$SCRATCHDIR/hf/datasets`) | 30 days unused |
 | Job outputs, checkpoints | `$SCRATCHDIR/…` | 30 days unused |
-| Outputs of the handbook examples | `logs/generations/` in the repository (`$WORKDIR`) | never |
+| Outputs of the handbook examples | next to the scripts, in the directory you submit from | never |
 | Your Hugging Face token | `$HF_TOKEN_PATH` (`~/.cache/huggingface/token`) | never |
 
 `$SCRATCHDIR` is purged: copy the outputs and checkpoints you keep to
 `$WORKDIR`.
 
-Adastra sets `$WORKDIR`, `$SCRATCHDIR` and `$DSDIR`. `env.sh` sets the
-Hugging Face variables: see
-[What `env.sh` sets](../getting-started/setup.md#what-envsh-sets), with the
-plain `export` lines to use without it.
+Adastra sets `$WORKDIR`, `$SCRATCHDIR` and `$DSDIR`. The Hugging Face
+variables are set by the job scripts (see
+[What the job scripts set](../getting-started/setup.md#what-the-job-scripts-set)),
+with the plain `export` lines to use in your own scripts.
 
-On compute nodes (in a job, or a command started with `srun`), `env.sh` also
-sets `HF_HUB_OFFLINE=1`: `hf`, Transformers and Datasets read only local
-files. Download on a login node; the shell of an
+On compute nodes (in a job, or a command started with `srun`), the job
+scripts set `HF_HUB_OFFLINE=1`: `hf`, Transformers and Datasets read only
+local files. Download on a login node; the shell of an
 [interactive session](../getting-started/interactive.md) works too.
 
 ## Steps

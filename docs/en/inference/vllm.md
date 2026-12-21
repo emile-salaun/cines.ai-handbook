@@ -1,21 +1,7 @@
 # Batch generation with vLLM
 
-**Goal:** generate answers to a list of prompts with vLLM on all GPUs of one
+**Goal:** generate answers to a list of prompts with vLLM on all GPUs of a
 node, with a model too large for one MI250X GCD, and measure the throughput.
-
-**Before you start:** a login shell in the repository, after `source env.sh`
-(see [Set up your environment](../getting-started/setup.md)); the model
-downloaded once on a login node, about 65 GB in `$HF_HOME`
-(see [Download a model](../data-models/models.md)):
-
-```bash
-hf download Qwen/Qwen2.5-32B-Instruct
-```
-
-If the download stops, run the same command again: it resumes.
-
-vLLM comes with the prebuilt environment; for a uv environment, see
-[Build vLLM in a uv environment](../appendix/vllm-uv.md).
 
 vLLM is built for throughput: it adds new prompts as soon as others finish,
 instead of waiting for the longest answer of a batch. With **tensor
@@ -23,76 +9,113 @@ parallelism**, every layer of the model is split across the GPUs of the node:
 the 32B model (65 GB in bf16) runs on 4 MI300A or on 8 MI250X GCDs, and the
 rest of the memory holds the attention cache (KV cache).
 
+The example is two files, in `inference/`. They need nothing else from the
+handbook: copy them into your own project and adapt them.
+
+??? example "`vllm_batch.sh`: the job script"
+
+    ```bash
+    --8<-- "inference/vllm_batch.sh"
+    ```
+
+??? example "`vllm_batch.py`: the Python script"
+
+    ```python
+    --8<-- "inference/vllm_batch.py"
+    ```
+
+## Setup
+
+### Files and Python environment
+
+--8<-- "docs/includes/environment.md"
+
+### Run:ai Model Streamer
+
+The steps read the weights with the Run:ai Model Streamer. If
+`python -c "import runai_model_streamer"` fails, install it once into your
+copy of the prebuilt environment, on a login node, after the activation
+above:
+
+```bash
+python -m pip install runai-model-streamer
+```
+
+### Model
+
+Compute nodes have no internet access: download the model first, on a login
+node (about 65 GB). If the download stops, run the same command again: it
+resumes.
+
+```bash
+export HF_HOME=$WORKDIR/hf      # (1)!
+hf download Qwen/Qwen2.5-32B-Instruct
+```
+
+1. Where Hugging Face stores the models; the default is in `$HOME`, which is
+   too small. The job script uses the same directory: if you change it,
+   `export` it in the shell where you run `sbatch` too.
+
+### Slurm project
+
+In `vllm_batch.sh`, replace `<project>` with your project (`myproject -l`
+lists them).
+
+To set it once for all your jobs instead, add
+`export SBATCH_ACCOUNT=<project>` to your `~/.bashrc`: it replaces the
+`--account` line of the job scripts.
+
 ## Command
 
-`inference/vllm_batch.sh` is built from the [template](../getting-started/templates.md)
-`slurm/single_node.sh`. It runs `inference/vllm_batch.py` once: vLLM starts
-one worker per GPU itself, no `torchrun`. 512 prompts, up to 128 new tokens
-each, the same prompts as [Transformers](transformers.md). The weights are
-read with the Run:ai Model Streamer (`load_format="runai_streamer"`: several
-safetensors files at once), and CUDA graph capture is off.
+Submit from the directory of the two files:
 
-From the repository root, after `source env.sh`:
+```bash
+cd $WORKDIR/cines.ai-handbook/inference
+```
 
 === "MI300A"
 
     ```bash
-    sbatch inference/vllm_batch.sh
+    sbatch vllm_batch.sh
     ```
 
 === "MI250X"
 
     ```bash
-    sbatch --constraint=MI250 --gpus-per-node=8 inference/vllm_batch.sh
+    sbatch --constraint=MI250 --gpus-per-node=8 vllm_batch.sh
     ```
 
-Another model or other settings, in a whole-node
-[interactive session](../getting-started/interactive.md):
+By default: 512 prompts, up to 128 new tokens each, tensor parallel over the
+GPUs of one node. Options after the script name go to `vllm_batch.py` (and to
+the other nodes, on several nodes):
 
-=== "MI300A"
+```bash
+sbatch vllm_batch.sh --model <repo_id> --prompts 1024
+```
 
-    ```bash
-    HIP_VISIBLE_DEVICES=0,1,2,3 srun python inference/vllm_batch.py \
-        --tensor-parallel-size 4 --model <repo_id> --prompts 1024
-    ```
-
-=== "MI250X"
-
-    ```bash
-    HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 srun python inference/vllm_batch.py \
-        --tensor-parallel-size 8 --model <repo_id> --prompts 1024
-    ```
-
-The number of attention heads of the model (`num_attention_heads` in its
-`config.json`) must be divisible by `--tensor-parallel-size`. Qwen2.5-32B has
-40: 4 and 8 work. `HIP_VISIBLE_DEVICES` lists the GPUs of the job, numbered
-from 0: vLLM imports Ray, which refuses the `ROCR_VISIBLE_DEVICES` set by
-Slurm without it (`vllm_batch.sh` sets it). `python inference/vllm_batch.py
---help` lists the other settings.
-
-Outputs are named after the job: in the same interactive session, a second
-run overwrites the first one; give it another `--output-dir`.
+Your own prompts: replace the `PROMPTS` list of `vllm_batch.py`. The number
+of attention heads of the model must be divisible by
+`--tensor-parallel-size` (Qwen2.5-32B: 40, so 4 and 8 work); lower it, with
+`--pipeline-parallel-size` for the rest of the GPUs, for another model.
 
 ### On several nodes
 
-`--nodes` splits the model across all GPUs of the job:
-
 ```bash
-sbatch --nodes=2 inference/vllm_batch.sh
+sbatch --nodes=2 vllm_batch.sh
 ```
 
 `vllm_batch.py` runs on the first node; the other nodes run only vLLM
 workers (`vllm_batch.py --headless`, which starts `vllm serve --headless`),
-stopped at the end of the job. If the attention heads divide all GPUs of the
-job, every layer is split across all of them (tensor parallel). If not, each
-layer is split across the GPUs of one node, and each node holds a part of
-the layers (**pipeline parallel**). Qwen2.5-32B, 40 heads: 2 MI300A nodes
-give tensor parallel 8; 2 MI250X nodes give tensor parallel 8 × pipeline
-parallel 2. `--tensor-parallel-size` and `--pipeline-parallel-size` choose
-them yourself. Splitting a model across nodes sends data over the network:
-use it for a model too large for one node.
+stopped at the end of the job. Tensor parallel stays within one node and
+pipeline parallel splits the layers across the nodes: 2 MI300A nodes give
+tensor parallel 4 × pipeline parallel 2; 2 MI250X nodes give tensor parallel
+8 × pipeline parallel 2. Splitting a model across nodes sends data over the
+network: use it for a model too large for one node. Pipeline parallel has
+not been measured on Adastra yet.
 
 ## What to look at
+
+In `vllm_batch_<jobid>.out`, next to the scripts:
 
 ```text
 model=Qwen/Qwen2.5-32B-Instruct tensor_parallel_size=4 pipeline_parallel_size=1 nnodes=1 prompts=512 max_new_tokens=128
@@ -100,7 +123,7 @@ load: <t> s
 example: 'Explain what a GPU is in two sentences.' -> '<answer>'
 generation: 512 prompts, <n> tokens, <t> s
 throughput: <n> tokens/s, <n> prompts/s
-answers: logs/generations/vllm_batch_<jobid>.jsonl
+answers: vllm_batch_<jobid>.jsonl
 ```
 
 - vLLM prints its own `INFO` lines between these ones, and warnings at the
@@ -119,18 +142,19 @@ answers: logs/generations/vllm_batch_<jobid>.jsonl
 
 | Failure | Cause |
 |---|---|
+| `sbatch: error: Problem with your account on project <project>_mi300` | `<project>` not replaced: see [Slurm project](#slurm-project) |
+| `activate.poverlay: No such file or directory` | environment not created, or in another directory: see [Files and Python environment](#files-and-python-environment) |
+| `can't open file '…/vllm_batch.py'` | job submitted from another directory: submit it from the directory of the two files |
 | `LocalEntryNotFoundError`, or an error about missing files in offline mode | model not downloaded: `hf download Qwen/Qwen2.5-32B-Instruct` on a login node |
-| `must be divisible by tensor parallel size` | `--tensor-parallel-size` does not divide the number of attention heads: a smaller size with `--pipeline-parallel-size` for the rest of the GPUs, or another model |
+| `must be divisible by tensor parallel size` | `--tensor-parallel-size` does not divide the number of attention heads: lower it, with `--pipeline-parallel-size` for the rest of the GPUs, or another model |
 | `out of memory` during `load` | model too large for the GPUs of the node; on MI250X, 8 GCDs × 64 GB |
 | error about the KV cache (not enough memory for `max_model_len`) | lower `--max-model-len`, or raise `--gpu-memory-utilization` (0.8 by default) |
 | start-up stuck, or job stopped at `--time` before `load:` | first run compiles: rerun to use the cache; to rule compilation out, add `--enforce-eager` (no compilation, slower generation) |
-| `RuntimeError: Please use HIP_VISIBLE_DEVICES instead of ROCR_VISIBLE_DEVICES` | `HIP_VISIBLE_DEVICES` not set: see the commands above |
-| `No module named 'runai_model_streamer'` | the Run:ai Model Streamer is not installed: see the [Requirements](index.md#requirements) |
-| several nodes: start-up stuck, no `load:` line | a worker node failed: read its lines (`1:`, …) in the log; the job stops at `--time` |
+| `No module named 'runai_model_streamer'` | the Run:ai Model Streamer is not installed: see [Run:ai Model Streamer](#runai-model-streamer) |
 | `No module named 'vllm'` | uv environment without vLLM: [Build vLLM in a uv environment](../appendix/vllm-uv.md), or use the prebuilt environment |
 | `RuntimeError: Device string must not be empty` | vLLM found no AMD GPU: a CUDA build of vLLM, or `amdsmi` not importable: see [Build vLLM in a uv environment](../appendix/vllm-uv.md#pitfalls) |
 | `NCCL error: unhandled cuda error` at start-up (with `AMD_LOG_LEVEL=1`: `Allocation failed : Pinned Memory`) | vLLM forked its processes after the HIP runtime started: `export VLLM_WORKER_MULTIPROC_METHOD=spawn` (set by the `.sh` scripts) |
-| `sbatch: error: Problem with your account on project <project>_mi300` | `env.sh` not sourced in this shell, or `ACCOUNT` not set: see [Set up your environment](../getting-started/setup.md) |
+| several nodes: start-up stuck, no `load:` line | a worker node failed: read its lines (`1:`, …) in the log; the job stops at `--time` |
 
 ## Reference result
 

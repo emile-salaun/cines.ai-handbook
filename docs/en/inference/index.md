@@ -9,18 +9,14 @@ on a whole node, and image generation with Diffusers.
 
     Transformers and vLLM (with the `openai` client) are included.
     Diffusers is not: install it once into your copy of the prebuilt
-    environment, on a login node, from the repository root:
+    environment, on a login node:
 
     ```bash
-    source env.sh
-    python -m pip install "diffusers>=0.42.1"
+    source $WORKDIR/envs/venv-0.8.0-torch2.11.0-rocm7.2.0/bin/activate.poverlay
+    python -m pip install "diffusers>=0.42.1" accelerate
     ```
 
     Diffusers 0.42.1 fixes a security issue in `from_pretrained`.
-
-    The vLLM steps read the weights with the Run:ai Model Streamer. If
-    `python -c "import runai_model_streamer"` fails, install it the same way:
-    `python -m pip install runai-model-streamer`.
 
 === "uv"
 
